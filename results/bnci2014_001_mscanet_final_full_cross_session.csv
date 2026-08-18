@@ -1,0 +1,10 @@
+pipeline,subject,session,fold,score,dataset,protocol
+MSCANet-final-full,1,0train->1test,0,0.8229166666666666,2a,cross_session
+MSCANet-final-full,2,0train->1test,0,0.5243055555555556,2a,cross_session
+MSCANet-final-full,3,0train->1test,0,0.8715277777777778,2a,cross_session
+MSCANet-final-full,4,0train->1test,0,0.6909722222222222,2a,cross_session
+MSCANet-final-full,5,0train->1test,0,0.5520833333333334,2a,cross_session
+MSCANet-final-full,6,0train->1test,0,0.5034722222222222,2a,cross_session
+MSCANet-final-full,7,0train->1test,0,0.9097222222222222,2a,cross_session
+MSCANet-final-full,8,0train->1test,0,0.7847222222222222,2a,cross_session
+MSCANet-final-full,9,0train->1test,0,0.8020833333333334,2a,cross_session

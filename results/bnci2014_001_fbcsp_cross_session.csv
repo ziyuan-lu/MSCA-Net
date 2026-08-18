@@ -1,0 +1,10 @@
+pipeline,subject,session,fold,score,dataset,protocol
+FBCSP+LDA,1,0train->1test,0,0.8263888888888888,2a,cross_session
+FBCSP+LDA,2,0train->1test,0,0.4756944444444444,2a,cross_session
+FBCSP+LDA,3,0train->1test,0,0.84375,2a,cross_session
+FBCSP+LDA,4,0train->1test,0,0.5972222222222222,2a,cross_session
+FBCSP+LDA,5,0train->1test,0,0.6180555555555556,2a,cross_session
+FBCSP+LDA,6,0train->1test,0,0.5173611111111112,2a,cross_session
+FBCSP+LDA,7,0train->1test,0,0.8020833333333334,2a,cross_session
+FBCSP+LDA,8,0train->1test,0,0.78125,2a,cross_session
+FBCSP+LDA,9,0train->1test,0,0.6041666666666666,2a,cross_session

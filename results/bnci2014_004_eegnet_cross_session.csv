@@ -1,0 +1,10 @@
+pipeline,subject,session,fold,score,dataset,protocol
+EEGNet,1,0train+1train+2train->3test+4test,0,0.7,2b,cross_session
+EEGNet,2,0train+1train+2train->3test+4test,0,0.5357142857142857,2b,cross_session
+EEGNet,3,0train+1train+2train->3test+4test,0,0.55,2b,cross_session
+EEGNet,4,0train+1train+2train->3test+4test,0,0.96875,2b,cross_session
+EEGNet,5,0train+1train+2train->3test+4test,0,0.81875,2b,cross_session
+EEGNet,6,0train+1train+2train->3test+4test,0,0.821875,2b,cross_session
+EEGNet,7,0train+1train+2train->3test+4test,0,0.825,2b,cross_session
+EEGNet,8,0train+1train+2train->3test+4test,0,0.903125,2b,cross_session
+EEGNet,9,0train+1train+2train->3test+4test,0,0.825,2b,cross_session

@@ -1,0 +1,12 @@
+mne>=1.6
+moabb>=1.1
+braindecode>=1.0
+snntorch>=0.9
+torch
+numpy
+scipy
+scikit-learn
+pandas
+matplotlib
+tqdm
+tabulate

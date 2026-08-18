@@ -1,0 +1,43 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Raw EEG (downloaded by scripts/; see data/README.md)
+data/mne_data/
+*.fif
+*.gdf
+*.mat
+.mne/
+
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+dist/
+build/
+
+# Generated artifacts — keep CSV tables and Markdown summaries
+results/*.pt
+results/snn_train_log.txt
+results/viz/*.png
+results/ckpt_*.pt
+results/overnight_finish.log
+results/tier1_train_log.txt
+
+# LaTeX build products (keep main.pdf and figures/)
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/*.toc
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

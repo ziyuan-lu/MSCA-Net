@@ -1,0 +1,117 @@
+# MSCA-Net
+
+Lightweight multi-scale convolutional attention network for **motor-imagery EEG**
+classification, plus classical and deep baselines, on BCI Competition IV
+datasets **2a** and **2b**.
+
+This repository accompanies the paper draft in [`paper/main.tex`](paper/main.tex)
+([PDF](paper/MSCA-Net.pdf)).
+Clone: <https://github.com/ziyuan-lu/MSCA-Net>.
+The experiments are meant to be reproduced from a clean checkout: download the
+public datasets with MOABB, then run the scripts.
+
+## Why this model
+
+MSCA-Net stays under ~10k parameters by combining three cheap ingredients:
+
+1. **Multi-scale temporal convolution** (64 / 128 / 256 ms kernels) for mu, beta, and slower ERD envelopes
+2. **Efficient channel attention (ECA)** — 5 extra parameters, not a dense SE bottleneck
+3. **Cropped training** with test-time crop aggregation and a small multi-seed ensemble
+
+## Setup
+
+Python 3.10+ recommended. A CUDA GPU is optional but much faster for the CNN/SNN scripts.
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+**Windows path note.** MOABB sanitizes `:` in paths, which breaks drive letters.
+All scripts `chdir` to the repo root and store data under the *relative* folder
+`data/mne_data/` (gitignored). Always run commands from the repository root.
+
+## Data
+
+```bash
+python scripts/download_bnci2014_001.py   # BCI IV 2a (22 ch, 4-class)
+python scripts/download_bnci2014_004.py   # BCI IV 2b (3 ch, 2-class)
+```
+
+Details: [`data/README.md`](data/README.md).
+
+## Reproduce the experiments
+
+Preview every command without running it:
+
+```bash
+python scripts/run_tier1.py --dry-run
+```
+
+Full suite (hours on a GPU; a day on CPU):
+
+```bash
+python scripts/run_tier1.py
+```
+
+Or one stage at a time:
+
+| Stage | What it does |
+|---|---|
+| `download` | Fetch BCI IV 2b |
+| `baselines_2a_within` | CSP, FBCSP, EEGNet, ShallowConvNet on 2a (within-session) |
+| `baselines_2a_cross` | Same models, contest cross-session split |
+| `baselines_2b` | All of the above on 2b |
+| `mscanet` | MSCA-Net final (cropped + ensemble) on 2a/2b, both protocols |
+| `ablation` | `no_eca` / `single_scale` / `no_augment` / `no_crop` (2a within-session; `full` already comes from `mscanet`) |
+| `interpretability` | Temporal-kernel FFT + spatial topomaps (subjects 1, 3, 8) |
+| `analyze` | Wilcoxon, kappa, confusion matrices → `results/summary_stats.md` |
+
+Individual examples:
+
+```bash
+python scripts/baseline_csp_lda.py --dataset 2a --protocol within_session
+python scripts/train_mscanet_final.py --dataset 2a --protocol within_session
+python scripts/train_mscanet_final.py --variant no_eca
+python scripts/viz_interpretability.py --subject 1
+python scripts/analyze_results.py --target MSCANet-final-full
+```
+
+Evaluation protocols:
+
+- **within-session** — stratified 5-fold CV inside each session
+- **cross-session** — train on `*train` sessions, test on `*test` sessions
+  (original contest split, **not** MOABB leave-one-session-out)
+
+## Repository layout
+
+```
+scripts/     training, baselines, plots, stats
+paper/       LaTeX manuscript + BibTeX
+data/        downloaded EEG (gitignored) + README
+results/     CSV scores, figures, statistical summary
+```
+
+Script-by-script notes: [`scripts/README.md`](scripts/README.md).
+
+## Citation
+
+Draft — replace with the published entry when available:
+
+```bibtex
+@article{ren2026mscanet,
+  author  = {Ren, Fang},
+  title   = {MSCA-Net: A Lightweight Multi-Scale Convolutional Attention Network
+             with Cropped Training for Motor Imagery EEG Classification},
+  year    = {2026},
+  note    = {Code: https://github.com/ziyuan-lu/MSCA-Net}
+}
+```
+
+## License
+
+Code is released under the [MIT License](LICENSE). The BCI Competition IV
+datasets are redistributed by BNCI Horizon 2020 / MOABB under their own terms;
+this repository does not include the raw recordings.
