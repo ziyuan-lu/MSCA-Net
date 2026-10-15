@@ -30,6 +30,7 @@ Every baseline accepts `--dataset {2a,2b}` and `--protocol {within_session,cross
 | `train_mscanet.py` | Architecture + first within-session 2a run (full-trial, no cropping) |
 | `train_mscanet_cropped.py` | Sliding-window training on 2a |
 | `train_mscanet_final.py` | Paper model: 0–4 s window, crops, multi-seed ensemble, 2a/2b, both protocols, `--variant` ablations |
+| `plot_protocol_bars.py` | Draws `paper/figures/protocol_bars.*` from `results/summary_per_subject.csv` |
 | `run_ablation.py` | Sequential runner for `full` / `no_eca` / `single_scale` / `no_augment` |
 | `run_tier1.py` | End-to-end orchestrator (`--dry-run`, `--stage`) |
 
@@ -40,6 +41,11 @@ Ablation flags on `train_mscanet_final.py --variant`:
 - `single_scale` — only the 64-sample kernel
 - `no_augment` — no time-shift / noise
 - `no_crop` — full trial as one window (same 0–4 s / ensemble recipe as `full`)
+
+`--model eegnet|shallow` swaps the backbone for braindecode's EEGNet or
+ShallowConvNet under the *same* recipe (variants `full`, `no_augment`,
+`no_crop`). Outputs are named `*_eegnet_final_*` / `*_shallow_final_*` and
+appear as `EEGNet-final-*` / `ShallowConvNet-final-*` in the summaries.
 
 ## Figures and stats
 

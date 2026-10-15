@@ -41,3 +41,6 @@ paper/*.toc
 Thumbs.db
 .idea/
 .vscode/
+
+# PhD application materials (private)
+phd_application/

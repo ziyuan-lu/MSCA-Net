@@ -1,0 +1,10 @@
+pipeline,subject,session,fold,score,dataset,protocol
+ShallowConvNet-final-full,1,0train+1train+2train->3test+4test,0,0.75625,2b,cross_session
+ShallowConvNet-final-full,2,0train+1train+2train->3test+4test,0,0.6107142857142858,2b,cross_session
+ShallowConvNet-final-full,3,0train+1train+2train->3test+4test,0,0.540625,2b,cross_session
+ShallowConvNet-final-full,4,0train+1train+2train->3test+4test,0,0.975,2b,cross_session
+ShallowConvNet-final-full,5,0train+1train+2train->3test+4test,0,0.890625,2b,cross_session
+ShallowConvNet-final-full,6,0train+1train+2train->3test+4test,0,0.884375,2b,cross_session
+ShallowConvNet-final-full,7,0train+1train+2train->3test+4test,0,0.784375,2b,cross_session
+ShallowConvNet-final-full,8,0train+1train+2train->3test+4test,0,0.91875,2b,cross_session
+ShallowConvNet-final-full,9,0train+1train+2train->3test+4test,0,0.8875,2b,cross_session

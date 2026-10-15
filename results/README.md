@@ -21,6 +21,17 @@ bnci2014_001_mscanet_final_full_within_session_preds.csv
 
 `bnci2014_001` = BCI IV 2a, `bnci2014_004` = BCI IV 2b.
 
+`*_eegnet_final_*` and `*_shallow_final_*` are EEGNet / ShallowConvNet trained
+with the MSCA-Net recipe (the `-R` rows in the paper). The plain `*_eegnet_*`
+and `*_shallow_*` files use the default protocol (0.5-3.5 s window, 120 epochs,
+no crops).
+
+**Metric note.** 2-class CSP+LDA within-session scores are accuracy. MOABB's
+own default for 2-class paradigms is ROC-AUC; `common.AccuracyMotorImagery`
+overrides it. An earlier version of
+`bnci2014_004_csp_lda_within_session.csv` held AUC (79.2% mean) rather than
+accuracy (74.0%).
+
 After new runs:
 
 ```bash

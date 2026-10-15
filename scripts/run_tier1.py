@@ -52,6 +52,21 @@ STAGES = {
         [PY, "-u", "scripts/train_mscanet_final.py", "--dataset", "2b", "--protocol", "within_session"],
         [PY, "-u", "scripts/train_mscanet_final.py", "--dataset", "2b", "--protocol", "cross_session"],
     ],
+    # EEGNet / ShallowConvNet trained with the exact MSCA-Net recipe (crops,
+    # augmentation, label smoothing, cosine LR, 3-seed ensemble), plus a
+    # no_crop control on 2a, so the effect of cropping is measured per backbone.
+    "recipe_baselines": [
+        [PY, "-u", "scripts/train_mscanet_final.py", "--model", model,
+         "--dataset", ds, "--protocol", proto, "--variant", variant]
+        for model in ("eegnet", "shallow")
+        for ds, proto, variant in (
+            ("2a", "within_session", "full"),
+            ("2a", "within_session", "no_crop"),
+            ("2a", "cross_session", "full"),
+            ("2b", "within_session", "full"),
+            ("2b", "cross_session", "full"),
+        )
+    ],
     "ablation": [
         # Skip `full` — that CSV is produced by the mscanet stage.
         [
@@ -76,6 +91,7 @@ STAGE_ORDER = [
     "baselines_2a_cross",
     "baselines_2b",
     "mscanet",
+    "recipe_baselines",
     "ablation",
     "interpretability",
     "analyze",

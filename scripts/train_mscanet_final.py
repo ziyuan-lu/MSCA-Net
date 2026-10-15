@@ -10,6 +10,11 @@ Improvements over train_mscanet_cropped.py:
 Ablation variants via --variant:
   full | no_eca | single_scale | no_augment | no_crop
 
+Baselines under the same recipe via --model (controls for the training
+protocol, so gains can be attributed to cropping rather than the backbone):
+  mscanet (default) | eegnet | shallow
+  eegnet/shallow accept --variant full | no_augment | no_crop
+
 Each fold is written to CSV immediately (atomic temp+replace). Re-running the
 same command skips completed folds. Use --no-resume to start over.
 
@@ -17,6 +22,7 @@ Usage:
     python scripts/train_mscanet_final.py
     python scripts/train_mscanet_final.py --dataset 2b --protocol cross_session
     python scripts/train_mscanet_final.py --variant no_eca
+    python scripts/train_mscanet_final.py --model shallow --variant no_crop
 """
 
 from __future__ import annotations
@@ -31,6 +37,7 @@ import numpy as np
 import pandas as pd
 import torch
 import torch.nn as nn
+from braindecode.models import EEGNet, ShallowFBCSPNet
 from sklearn.model_selection import StratifiedKFold
 from torch.utils.data import DataLoader, TensorDataset
 
@@ -60,6 +67,47 @@ VARIANTS = {
     # Same recipe as full (0–4 s, ensemble, ECA) but one window per trial.
     "no_crop": {"kernels": (16, 32, 64), "use_eca": True, "augment": True, "crop": False},
 }
+
+# Display names for pipelines; baselines ignore kernels / use_eca.
+MODELS = {"mscanet": "MSCANet", "eegnet": "EEGNet", "shallow": "ShallowConvNet"}
+BASELINE_VARIANTS = ("full", "no_augment", "no_crop")
+
+
+def build_model(
+    model_name: str,
+    n_chans: int,
+    n_times: int,
+    n_classes: int,
+    kernels: tuple[int, ...],
+    use_eca: bool,
+) -> nn.Module:
+    if model_name == "mscanet":
+        return MSCANet(
+            n_chans=n_chans,
+            n_times=n_times,
+            n_classes=n_classes,
+            kernels=kernels,
+            use_eca=use_eca,
+        )
+    if model_name == "eegnet":
+        # Same settings as scripts/baseline_eegnet.py.
+        return EEGNet(
+            n_chans=n_chans,
+            n_outputs=n_classes,
+            n_times=n_times,
+            final_conv_length="auto",
+            drop_prob=0.25,
+        )
+    if model_name == "shallow":
+        # Same settings as scripts/baseline_shallow.py.
+        return ShallowFBCSPNet(
+            n_chans=n_chans,
+            n_outputs=n_classes,
+            n_times=n_times,
+            final_conv_length="auto",
+            drop_prob=0.5,
+        )
+    raise ValueError(f"Unknown model: {model_name}")
 
 
 def _fold_key(subject, session, fold) -> tuple[int, str, int]:
@@ -138,6 +186,7 @@ def train_ensemble_fold(
     use_eca: bool,
     use_augment: bool,
     use_crop: bool = True,
+    model_name: str = "mscanet",
 ) -> tuple[float, np.ndarray]:
     """Train ``len(seeds)`` models and average softmax over crops and seeds.
 
@@ -169,12 +218,8 @@ def train_ensemble_fold(
     prob_sum = np.zeros((len(Xc_te), n_classes), dtype=np.float64)
     for seed in seeds:
         torch.manual_seed(seed)
-        model = MSCANet(
-            n_chans=X_tr.shape[1],
-            n_times=n_times,
-            n_classes=n_classes,
-            kernels=kernels,
-            use_eca=use_eca,
+        model = build_model(
+            model_name, X_tr.shape[1], n_times, n_classes, kernels, use_eca
         ).to(device)
         opt = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=1e-4)
         sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max_epochs)
@@ -254,6 +299,7 @@ def run_within_session(X, y, meta, args, cfg, pipeline_name, device, ckpt):
                     use_eca=cfg["use_eca"],
                     use_augment=cfg["augment"],
                     use_crop=cfg["crop"],
+                    model_name=args.model,
                 )
                 results = drop_fold(results, subject, session, fold)
                 preds_df = drop_fold(preds_df, subject, session, fold)
@@ -345,6 +391,7 @@ def run_cross_session(X, y, meta, args, cfg, pipeline_name, device, ckpt):
             use_eca=cfg["use_eca"],
             use_augment=cfg["augment"],
             use_crop=cfg["crop"],
+            model_name=args.model,
         )
         results = drop_fold(results, subject, sess_tag, 0)
         preds_df = drop_fold(preds_df, subject, sess_tag, 0)
@@ -403,6 +450,7 @@ def main() -> None:
     parser.add_argument("--tmax", type=float, default=4.0)
     parser.add_argument("--seeds", type=int, nargs="*", default=[42, 43, 44])
     parser.add_argument("--variant", choices=list(VARIANTS), default="full")
+    parser.add_argument("--model", choices=list(MODELS), default="mscanet")
     parser.add_argument(
         "--no-resume",
         action="store_true",
@@ -410,8 +458,13 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    if args.model != "mscanet" and args.variant not in BASELINE_VARIANTS:
+        parser.error(
+            f"--variant {args.variant} only applies to mscanet; "
+            f"use one of {BASELINE_VARIANTS} with --model {args.model}"
+        )
     cfg = VARIANTS[args.variant]
-    pipeline_name = f"MSCANet-final-{args.variant}"
+    pipeline_name = f"{MODELS[args.model]}-final-{args.variant}"
 
     setup_paths()
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -420,13 +473,14 @@ def main() -> None:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(
         f"Device: {device} | dataset: {args.dataset} | protocol: {args.protocol} | "
-        f"variant: {args.variant} | seeds: {args.seeds}",
+        f"model: {args.model} | variant: {args.variant} | seeds: {args.seeds}",
         flush=True,
     )
 
     dataset, tag, n_classes, _ = get_dataset(args.dataset, args.subjects)
-    args.out_csv = RESULTS_DIR / f"{tag}_mscanet_final_{args.variant}_{args.protocol}.csv"
-    args.out_pred = RESULTS_DIR / f"{tag}_mscanet_final_{args.variant}_{args.protocol}_preds.csv"
+    stem = f"{tag}_{args.model}_final_{args.variant}_{args.protocol}"
+    args.out_csv = RESULTS_DIR / f"{stem}.csv"
+    args.out_pred = RESULTS_DIR / f"{stem}_preds.csv"
     if args.no_resume:
         ckpt = (pd.DataFrame(), pd.DataFrame(), set())
         print("Resume disabled: training from scratch.", flush=True)
@@ -443,12 +497,13 @@ def main() -> None:
     args.crop_len, args.stride = clamp_crop(X.shape[2], args.crop_len, args.stride)
     n_crops = (X.shape[2] - args.crop_len) // args.stride + 1
     print(f"Data: X={X.shape}, crops/trial={n_crops}", flush=True)
-    probe = MSCANet(
-        n_chans=X.shape[1],
-        n_times=X.shape[2] if not cfg["crop"] else args.crop_len,
-        n_classes=n_classes,
-        kernels=cfg["kernels"],
-        use_eca=cfg["use_eca"],
+    probe = build_model(
+        args.model,
+        X.shape[1],
+        X.shape[2] if not cfg["crop"] else args.crop_len,
+        n_classes,
+        cfg["kernels"],
+        cfg["use_eca"],
     )
     print(f"Parameters: {count_params(probe):,}", flush=True)
 

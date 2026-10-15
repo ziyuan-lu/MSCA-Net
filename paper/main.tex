@@ -16,8 +16,7 @@
 
 \graphicspath{{figures/}}
 
-\title{MSCA-Net: A Lightweight Multi-Scale Convolutional Attention Network
-with Cropped Training for Motor Imagery EEG Classification}
+\title{Cropped Training of Compact Convolutional Decoders for Motor Imagery EEG Classification}
 
 \author{
   Fang Ren$^{*}$\thanks{Corresponding author.} \\
@@ -30,28 +29,41 @@ with Cropped Training for Motor Imagery EEG Classification}
 \maketitle
 
 \begin{abstract}
-Decoding motor imagery (MI) from electroencephalography (EEG) is a core task in
-non-invasive brain--computer interfaces, with applications in post-stroke motor
-rehabilitation. Deep MI decoders often buy accuracy with hundreds of thousands
-of parameters, which is a poor fit for the few hundred calibration trials
-typical of subject-specific BCI experiments. We propose MSCA-Net, a compact
-convolutional network that combines (i)~parallel multi-scale temporal
-convolutions (64/128/256\,ms), (ii)~efficient channel attention (ECA; five
-extra parameters), and (iii)~cropped training with test-time crop aggregation
-and a three-seed ensemble. On BCI Competition IV datasets 2a (9 subjects,
-4-class) and 2b (9 subjects, 2-class), MSCA-Net uses 8{,}153 parameters and
-reaches $74.2\pm14.9\%$ (2a) and $78.5\pm13.2\%$ (2b) mean within-session
-accuracy. It significantly outperforms EEGNet and ShallowConvNet under
-identical preprocessing, matches the strongest classical pipeline on each
-dataset (FBCSP on 2a, CSP+LDA on 2b), and remains competitive in the original
-contest cross-session split. Ablations show that cropped training is the
-dominant ingredient ($+14.2$ points on 2a); collapsing the three temporal
-scales costs $3.3$ points, whereas ECA and light augmentation contribute less
-than one point. Frequency responses of the longest kernels concentrate near
-the mu band, and pooled confusion matrices recover the expected
-hand--hand / feet--tongue confusions. The design targets the
-accuracy-per-parameter operating point of portable rehabilitation BCIs rather
-than unconstrained leaderboard accuracy.
+\noindent\textbf{Background:}
+Motor imagery (MI) decoding from electroencephalography (EEG) is a core task in
+non-invasive brain-computer interfaces. Compact convolutional networks are
+attractive for subject-specific calibration with only a few hundred trials, but
+training on whole 0-4 s trials often leaves them well below filter-bank common
+spatial patterns (FBCSP).
+
+\noindent\textbf{New method:}
+This paper studies a training protocol, not a new high-capacity architecture.
+We apply cropped training: overlapping 2 s windows, test-time softmax
+aggregation over crops, and a three-seed ensemble. A compact multi-scale
+convolutional decoder (MSCA-Net; 8,153 parameters on BCI Competition IV 2a) is
+used only as the vehicle, with optional efficient channel attention.
+
+\noindent\textbf{Results:}
+On BCI Competition IV 2a (9 subjects, 4-class) and 2b (9 subjects, 2-class),
+the cropped-training recipe reaches 74.2 +/- 14.9\% and 78.5 +/- 13.2\% mean
+within-session accuracy. Removing crops drops 2a accuracy by 14.2 points
+($p = 0.0039$). Collapsing the three temporal scales costs 3.3 points;
+attention and light augmentation contribute less than one point.
+
+\noindent\textbf{Comparison with existing methods:}
+MSCA-Net matches FBCSP on 2a (74.2\% vs.\ 74.6\%) and exceeds CSP+LDA on 2b
+(78.5\% vs.\ 74.0\%). Training EEGNet and ShallowConvNet with the identical
+recipe lifts their 2a within-session accuracy from 57.9\% and 58.3\% to 72.2\%
+and 73.5\%, within 2.0 and 0.7 points of MSCA-Net; on 2b and in the
+cross-session splits the three networks differ by at most 1.4 points. The gains
+over full-trial deep baselines are therefore largely explained by the training
+protocol, not by a new network.
+
+\noindent\textbf{Conclusions:}
+Cropped training closes the gap between compact CNNs and classical CSP/FBCSP on
+these public MI benchmarks for each of the three compact backbones tested. We
+do not claim state-of-the-art leaderboard
+accuracy.
 \end{abstract}
 
 \noindent\textbf{Keywords:} brain--computer interface; motor imagery;
@@ -87,10 +99,13 @@ with $10^{5}$--$10^{6}$ parameters. That budget exacerbates overfitting when
 only a few hundred calibration trials are available, complicates deployment on
 portable hardware, and lengthens per-subject calibration.
 
-We take the opposite direction and ask how much of a modern decoder can be
-kept below ten thousand parameters. MSCA-Net (Multi-Scale Convolutional
-Attention Network) uses three inexpensive ingredients, each matched to a
-known property of MI-EEG:
+We take the opposite direction: keep the decoder below ten thousand parameters
+and ask which \emph{training} choice closes the gap to CSP/FBCSP. Cropped
+training~\citep{schirrmeister2017deep} is the method under study. MSCA-Net
+(Multi-Scale Convolutional Attention Network) is only a compact backbone used
+to instantiate it, not a claim of a new state-of-the-art network. The backbone
+uses three inexpensive ingredients, each matched to a known property of
+MI-EEG:
 
 \begin{enumerate}
 \item \textbf{Multi-scale temporal convolutions.} Mu oscillations have a
@@ -112,23 +127,29 @@ independently seeded models.
 We evaluate MSCA-Net on BCI Competition IV datasets 2a and
 2b~\citep{tangermann2012review} under both within-session 5-fold
 cross-validation and the original contest cross-session split, against CSP+LDA,
-FBCSP, ShallowConvNet, EEGNet, and a spiking baseline, all under the same
-preprocessing. Contributions:
+FBCSP, ShallowConvNet, EEGNet, and a spiking baseline (preprocessing differences
+are listed in Section~\ref{sec:setup}). Contributions:
 
 \begin{itemize}
-\item A compact MI architecture (8{,}153 parameters on 2a) that combines
-multi-scale temporal convolution and ECA, reaching $74.2\%$ mean 4-class
-accuracy on BCI IV 2a and $78.5\%$ 2-class accuracy on 2b.
-\item A training recipe (crops, light augmentation, label smoothing, cosine
-annealing, three-seed ensembling) that closes the gap between compact CNNs and
-CSP/FBCSP. Wilcoxon tests over 9 subjects show significant gains over EEGNet
-and ShallowConvNet; differences versus the strongest classical pipeline are
-not significant.
+\item A cropped-training recipe (overlapping 2\,s crops, test-time aggregation,
+light augmentation, label smoothing, cosine annealing, three-seed ensembling)
+that is the primary contribution: it closes the gap between compact CNNs and
+CSP/FBCSP. Applied unchanged to EEGNet and ShallowConvNet it lifts their 2a
+within-session accuracy by 14.3 and 15.2 points (to 72.2\% and 73.5\%), within
+2.0 and 0.7 points of MSCA-Net. Against the default-protocol baselines,
+Wilcoxon tests over 9 subjects show significant gains for MSCA-Net; against
+FBCSP the differences are not significant on 2a or in either cross-session
+split, and $+2.2$ points ($p{=}0.020$) on 2b within-session.
+\item A systematic ablation that locates the gain in training, not in a new
+architecture: cropped training accounts for $+14.2$ points on 2a; multi-scale
+kernels contribute a smaller $3.3$ points ($p{=}0.020$, uncorrected); ECA is essentially
+free and not presented as a primary contribution.
+\item A compact backbone (MSCA-Net; 8{,}153 parameters on 2a) used only to
+carry that recipe, reaching $74.2\%$ mean 4-class accuracy on BCI IV 2a and
+$78.5\%$ 2-class accuracy on 2b, without claiming unconstrained leaderboard
+state of the art.
 \item Cross-session numbers on both datasets, plus frequency and spatial
 visualizations of the learned filters.
-\item A systematic ablation: cropped training accounts for most of the gain
-($+14.2$ points); multi-scale kernels contribute a smaller but significant
-$3.3$ points.
 \end{itemize}
 
 \section{Related Work}
@@ -158,7 +179,7 @@ parameters.
 
 \paragraph{Positioning.} MSCA-Net is not intended to beat large hybrid models
 on raw accuracy. It probes the accuracy-per-parameter frontier against EEGNet
-and ShallowConvNet trained under the same protocol, and against CSP/FBCSP as
+and ShallowConvNet trained under the same recipe (Section~\ref{sec:recipe}), and against CSP/FBCSP as
 the relevant classical ceiling.
 
 \section{Methods}
@@ -199,9 +220,11 @@ followed by batch-norm, ELU, pooling $(1,8)$, dropout, flattening and a linear
 layer.
 
 On 2a ($C{=}22$, crop $T'{=}500$) the model has 8{,}153 trainable parameters.
-The EEGNet-8,2 baseline we train on full 0--4\,s trials has 3{,}444 parameters;
-ShallowConvNet has 46{,}084. MSCA-Net is therefore compact relative to
-ShallowConvNet and to recent transformers, but not smaller than EEGNet-8,2.
+The full-trial baselines (751 samples, 0.5--3.5\,s) have 2{,}932 parameters for
+EEGNet-8,2 and 43{,}364 for ShallowConvNet on 2a. MSCA-Net is therefore compact
+relative to ShallowConvNet and to recent transformers, but not smaller than
+EEGNet-8,2. On 2\,s crops the same two networks have 2{,}420 and 40{,}644
+parameters.
 On 2b ($C{=}3$) MSCA-Net has 5{,}799 parameters.
 
 \begin{figure}[t]
@@ -318,9 +341,17 @@ absent.
 
 \subsection{Preprocessing}
 
-Band-pass 4--40\,Hz; epoch 0--4\,s relative to the cue ($T{=}1001$ samples).
-Each channel is $z$-scored using training-fold statistics only. No artifact
-rejection or channel selection.
+Sampling rate 250\,Hz, no resampling. Each channel is $z$-scored using
+training-fold statistics only (deep models). No artifact rejection or channel
+selection. The pipelines do not all see the same window or band, which matters
+when reading the comparisons:
+
+\begin{itemize}
+\item \textbf{MSCA-Net}: 4--40\,Hz, 0--4\,s after the cue ($T{=}1001$).
+\item \textbf{FBCSP, EEGNet, ShallowConvNet, SpikeMINet}: 4--40\,Hz,
+0.5--3.5\,s ($T{=}751$).
+\item \textbf{CSP+LDA}: 8--30\,Hz, 0.5--3.5\,s.
+\end{itemize}
 
 \subsection{Evaluation protocols}
 
@@ -340,21 +371,41 @@ signed-rank tests on the 9 per-subject means (exact distribution, $n{=}9$).
 
 \subsection{Baselines}
 
-All deep models share the Adam / 100-epoch / batch-size-128 budget.
-EEGNet and ShallowConvNet consume the full trial; MSCA-Net consumes crops
-unless ablated.
+MSCA-Net: Adam (lr $10^{-3}$, weight decay $10^{-4}$), batch size 128, 100
+epochs, cosine annealing, label smoothing 0.1, light augmentation, three-seed
+ensemble. The baselines below were trained with a plainer protocol, so the main
+comparison in Tables~\ref{tab:main}--\ref{tab:cross} mixes backbone and
+training recipe. Unless a ``same recipe'' row is shown, they use a single seed,
+and the final epoch is evaluated.
 
 \begin{itemize}
-\item \textbf{CSP+LDA}: 8 (2a) / 2 (2b) CSP components + LDA.
+\item \textbf{CSP+LDA}: 8 CSP components on 2a, 2 on 2b (three channels), log-variance
+features, standard scaling, LDA. Within-session scores come from MOABB's
+\texttt{WithinSessionEvaluation} (accuracy), cross-session from the contest split.
 \item \textbf{FBCSP+LDA}~\citep{ang2008filter}: nine 4\,Hz bands from 4--40\,Hz,
-CSP per band, mutual-information selection of 16 features, LDA.
+4 CSP components per band on 2a (2 on 2b), mutual-information selection of 16
+features, standard scaling, LDA.
 \item \textbf{ShallowConvNet}~\citep{schirrmeister2017deep}: braindecode
-implementation, full-trial input (46.1k parameters on 2a).
-\item \textbf{EEGNet-8,2}~\citep{lawhern2018eegnet}: PyTorch loop, full-trial
-input (3.4k parameters on 2a).
+implementation (dropout 0.5), full-trial input of 751 samples (43.4k parameters
+on 2a); Adam (lr $10^{-3}$, weight decay $10^{-4}$), batch size 32, 120 epochs,
+plain cross-entropy, constant learning rate.
+\item \textbf{EEGNet-8,2}~\citep{lawhern2018eegnet}: braindecode implementation
+(dropout 0.25), full-trial input of 751 samples (2.9k parameters on 2a); same
+optimiser, batch size 32, 120 epochs, plain cross-entropy, constant learning
+rate.
 \item \textbf{SpikeMINet}: EEGNet-style frontend with LIF readouts (rate
-coding, 25 steps), surrogate gradients; 2a within-session only.
+coding, 25 steps), surrogate gradients; batch size 32, 100 epochs; 2a
+within-session only.
 \end{itemize}
+
+\paragraph{Same-recipe baselines.} To separate the backbone from the training
+recipe we also train EEGNet-8,2 and ShallowConvNet exactly as MSCA-Net: 0--4\,s
+epochs, 2\,s crops (stride 100), circular-shift and noise augmentation, label
+smoothing 0.1, cosine annealing, 100 epochs, batch size 128, three-seed
+ensemble and test-time averaging over crops. Only the network (braindecode
+defaults, same dropout as above) differs. We call them EEGNet-R and
+ShallowConvNet-R. The no-crop controls use one window per trial under the
+otherwise identical recipe.
 
 \section{Results}
 \label{sec:results}
@@ -400,11 +451,12 @@ Std  & 16.9 & 13.1 & 16.1 & 18.4 & 19.5 & 14.9 \\
 \subsection{Dataset 2b}
 
 With only three channels the spatial stage of MSCA-Net is almost trivial, so
-gains over compact CNNs are attributable to the temporal branches and the
-training recipe. MSCA-Net reaches $78.5\pm13.2\%$ ($\kappa{=}0.584$),
-statistically indistinguishable from CSP+LDA ($79.2\pm13.7\%$, $p{=}0.82$) and
-significantly above FBCSP ($+2.2$ points, $p{=}0.020$), ShallowConvNet
-($+4.3$, $p{=}0.0039$) and EEGNet ($+5.7$, $p{=}0.0039$).
+gains over default-protocol compact CNNs mostly reflect the training recipe
+(Section~\ref{sec:recipe}). MSCA-Net reaches $78.5\pm13.2\%$ ($\kappa{=}0.584$),
+significantly above CSP+LDA ($74.0\pm12.1\%$, $+4.5$ points, $p{=}0.0078$),
+FBCSP ($+2.2$, $p{=}0.020$), ShallowConvNet ($+4.3$, $p{=}0.0039$) and EEGNet
+($+5.7$, $p{=}0.0039$) trained with the default protocol. Against the
+same-recipe baselines it is not better (Section~\ref{sec:recipe}).
 
 \begin{table}[t]
 \centering
@@ -415,8 +467,8 @@ significantly above FBCSP ($+2.2$ points, $p{=}0.020$), ShallowConvNet
 \toprule
  & CSP+LDA & FBCSP & ShallowConvNet & EEGNet & MSCA-Net \\
 \midrule
-Mean & \textbf{79.2} & 76.3 & 74.2 & 72.8 & 78.5 \\
-Std  & 13.7 & 13.7 & 14.0 & 13.8 & 13.2 \\
+Mean & 74.0 & 76.3 & 74.2 & 72.8 & \textbf{78.5} \\
+Std  & 12.1 & 13.7 & 14.0 & 13.8 & 13.2 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -425,8 +477,9 @@ Std  & 13.7 & 13.7 & 14.0 & 13.8 & 13.2 \\
 
 Table~\ref{tab:cross} and Figure~\ref{fig:bars} show the contest split.
 Absolute numbers drop relative to within-session CV, as expected. Rankings
-are largely preserved, and MSCA-Net is the most accurate deep model on both
-datasets. On 2a it reaches $71.8\%$ versus FBCSP $67.4\%$ ($+4.4$ points,
+are largely preserved, and MSCA-Net is the most accurate of the default-protocol deep models on both
+datasets (recipe-matched EEGNet-R and ShallowConvNet-R are within one point of
+it; Section~\ref{sec:recipe}). On 2a it reaches $71.8\%$ versus FBCSP $67.4\%$ ($+4.4$ points,
 $p{=}0.20$), EEGNet $57.6\%$ ($+14.2$, $p{=}0.0039$) and CSP+LDA $62.7\%$
 ($+9.1$, $p{=}0.0078$). On 2b it reaches $80.8\%$ versus FBCSP $78.6\%$
 ($+2.2$, $p{=}0.13$) and EEGNet $77.2\%$ ($+3.6$, $p{=}0.074$). Gains versus
@@ -451,18 +504,84 @@ Dataset & CSP+LDA & FBCSP & ShallowConvNet & EEGNet & MSCA-Net \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.98\textwidth]{protocol_bars.pdf}
-\caption{Mean accuracy across the four evaluation settings. MSCA-Net tracks
-the strongest classical pipeline within-session and is the most accurate
-method in both cross-session splits.}
+\caption{Mean accuracy across the four evaluation settings; hatched bars are
+EEGNet and ShallowConvNet trained with the MSCA-Net recipe. MSCA-Net tracks
+FBCSP on 2a within-session and is ahead of the classical pipelines in the other
+three settings, but the recipe-matched CNNs are within about 2 points of it.}
 \label{fig:bars}
 \end{figure}
+
+\subsection{Same-recipe comparison}
+\label{sec:recipe}
+
+Table~\ref{tab:recipe} trains EEGNet and ShallowConvNet with the full MSCA-Net
+recipe. The recipe is what moves them: on 2a within-session EEGNet rises from
+$57.9\%$ to $72.2\%$ and ShallowConvNet from $58.3\%$ to $73.5\%$, against
+$74.2\%$ for MSCA-Net; in the other three settings they also land within
+$1.4$ points of MSCA-Net. Table~\ref{tab:recipe_stats} gives the paired tests.
+MSCA-Net is nominally ahead of EEGNet-R by $2.0$ points on 2a within-session
+($p{=}0.027$) and of ShallowConvNet-R by $1.4$ points on 2b within-session
+($p{=}0.020$), but neither survives a Bonferroni correction for the eight
+comparisons ($\alpha{=}0.05/8{=}0.00625$), and the remaining six differences
+are within $0.8$ points. At this sample size we therefore cannot show that the
+MSCA-Net backbone beats these two networks once they are trained the same way.
+
+\begin{table}[t]
+\centering
+\caption{Mean accuracy (\%) with the default training protocol versus the
+MSCA-Net recipe (suffix R). Mean $\pm$ std over 9 subjects.}
+\label{tab:recipe}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+Setting & Shallow & Shallow-R & EEGNet & EEGNet-R & MSCA-Net \\
+\midrule
+2a within & 58.3$\pm$16.1 & 73.5$\pm$13.3 & 57.9$\pm$18.4 & 72.2$\pm$16.4 & \textbf{74.2}$\pm$14.9 \\
+2a cross  & 58.6$\pm$14.2 & 71.6$\pm$15.5 & 57.6$\pm$18.4 & 70.9$\pm$16.6 & \textbf{71.8}$\pm$15.6 \\
+2b within & 74.2$\pm$14.0 & 77.1$\pm$13.4 & 72.8$\pm$13.8 & \textbf{78.5}$\pm$13.5 & \textbf{78.5}$\pm$13.2 \\
+2b cross  & 75.2$\pm$14.6 & 80.5$\pm$14.7 & 77.2$\pm$14.9 & \textbf{81.1}$\pm$14.4 & 80.8$\pm$15.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{MSCA-Net versus the same-recipe baselines: mean accuracy difference
+(points), Wilcoxon $W$ and two-sided $p$ ($n{=}9$, uncorrected).}
+\label{tab:recipe_stats}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{vs.\ ShallowConvNet-R} & \multicolumn{3}{c}{vs.\ EEGNet-R} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Setting & $\Delta$ & $W$ & $p$ & $\Delta$ & $W$ & $p$ \\
+\midrule
+2a within & $+0.7$ & 17 & 0.570 & $+2.0$ & 4  & 0.027 \\
+2a cross  & $+0.2$ & 12 & 0.735 & $+0.8$ & 17 & 0.570 \\
+2b within & $+1.4$ & 3  & 0.020 & $0.0$  & 21 & 0.910 \\
+2b cross  & $+0.2$ & 19 & 0.734 & $-0.3$ & 10 & 0.917 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Cropping control.} Removing the crops (one 4\,s window per trial,
+otherwise the same recipe) costs MSCA-Net $14.2$ points and ShallowConvNet-R
+$14.4$ points ($59.1\%$, $p{=}0.0039$) on 2a within-session. EEGNet-R falls to
+$30.8\%$, close to the $25\%$ chance level. That number mostly reflects
+optimisation budget: with about 230 training trials per fold and batch size 128
+the no-crop model makes two updates per epoch (about 200 in total), so we do not
+read it as an architectural effect. The crop/no-crop comparison is likewise not
+matched for the number of gradient updates.
 
 \subsection{Statistical analysis}
 
 Table~\ref{tab:stats} lists Wilcoxon tests on 2a within-session with MSCA-Net
 as the reference. Deep baselines and the no-crop ablation are rejected at
 $p{<}0.05$; FBCSP is not. Single-scale vs.\ full is also significant
-($p{=}0.020$), while ECA and augmentation are not.
+($p{=}0.020$), while ECA and augmentation are not. Tests against the
+recipe-matched baselines are in Table~\ref{tab:recipe_stats}; all $p$-values
+are uncorrected.
 
 \begin{table}[t]
 \centering
@@ -601,7 +720,10 @@ kernels remove that bias at 944 parameters for the whole stage. The
 single-scale ablation ($-3.3$ points, $p{=}0.020$) and the mu-peaked
 $k{=}64$ spectra in Figure~\ref{fig:freq} support this, with the caveat that
 learned selectivity does not map one-to-one onto the 64/128/256\,ms story
-used to choose $k$.
+used to choose $k$. Note, however, that EEGNet-R and ShallowConvNet-R, which have
+no multi-scale stage, are within $2.0$ and $0.7$ points of the full model
+(Table~\ref{tab:recipe}), so the multi-scale stage is not shown to be what
+separates MSCA-Net from other compact backbones.
 
 \paragraph{Attention in the low-parameter regime.} ECA adds five parameters.
 The mean gain is $+1.0$ point and is not significant. We keep ECA because it
@@ -616,15 +738,22 @@ full-trial MSCA-Net and only slightly above EEGNet. We attribute this to
 requirement that discriminative structure be present throughout the trial
 rather than at a cue-locked instant. This echoes
 \citet{schirrmeister2017deep} and suggests cropped training should be the
-default whenever a compact CNN is compared with FBCSP on small MI sets.
+default whenever a compact CNN is compared with FBCSP on small MI sets. The
+same-recipe results (Table~\ref{tab:recipe}) support this directly: the recipe
+raises EEGNet and ShallowConvNet by $14.3$ and $15.2$ points on 2a
+within-session, about as much as MSCA-Net gains over the default-protocol
+baselines.
 
 \paragraph{Cross-dataset and cross-session robustness.} On 2a (22 channels,
-4 classes) MSCA-Net ties FBCSP within-session and leads on the contest
-split. On 2b (3 channels, 2 classes) it ties CSP+LDA within-session, beats
-FBCSP, and again leads cross-session. The complementary classical winner on
-the two datasets is itself a reminder that ``beat FBCSP'' is not a stable
-headline; the stable headline is that an 8k-parameter CNN with cropped
-training reaches the classical ceiling in both settings.
+4 classes) MSCA-Net ties FBCSP within-session ($-0.4$ points) and is ahead of it
+on the contest split ($+4.4$, $p{=}0.20$). On 2b (3 channels, 2 classes) it
+exceeds CSP+LDA ($+4.5$, $p{=}0.0078$) and FBCSP ($+2.2$, $p{=}0.020$)
+within-session and is nominally ahead of FBCSP cross-session ($+2.2$,
+$p{=}0.13$). FBCSP is the strongest classical pipeline on both datasets. The
+stable headline is that an 8k-parameter CNN with cropped training reaches or
+passes the classical ceiling in both settings, and that EEGNet and
+ShallowConvNet trained the same way get within $2.4$ points of FBCSP on 2a and
+pass it on 2b.
 
 \paragraph{Comparison with the state of the art.} EEG
 Conformer~\citep{song2023eeg} and ATCNet~\citep{altaheri2022atcnet} report
@@ -640,20 +769,28 @@ difficult; FBCSP still handles S5 better. (iii)~The ensemble multiplies
 training cost by $M{=}3$. (iv)~$n{=}9$ limits Wilcoxon power: several
 cross-session comparisons versus FBCSP have the expected sign but
 $p{>}0.05$. (v)~Online closed-loop evaluation is outside this offline study.
+(vi)~The default-protocol baselines use a 0.5--3.5\,s window, 120 epochs and no
+ensemble, whereas MSCA-Net uses 0--4\,s; the same-recipe rows remove this
+confound for the two deep baselines but not for CSP+LDA and FBCSP.
+(vii)~The crop/no-crop control is not matched for gradient updates.
+(viii)~All $p$-values are uncorrected and based on $n{=}9$ subjects.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-MSCA-Net is a sub-10k-parameter convolutional decoder for motor imagery that
-combines multi-scale temporal convolutions, optional ECA gating, and a
-cropped-training recipe with a small seed ensemble. On BCI Competition IV 2a
-and 2b, under both within-session CV and the original contest split, it
-significantly outperforms compact deep baselines (EEGNet, ShallowConvNet)
-and matches the strongest classical pipeline on each dataset. Ablations
-identify cropped training, not attention, as the component that closes the
-gap to FBCSP. Frequency responses of the longest kernels concentrate near mu,
-and confusion structure follows known MI class affinities. Future work will
-address cross-subject transfer and closed-loop rehabilitation use.
+This paper presents a cropped-training recipe for compact motor-imagery
+decoders, not a new high-capacity network. MSCA-Net is the sub-10k-parameter
+backbone used to study it. On BCI Competition IV 2a and 2b, under both
+within-session CV and the original contest split, MSCA-Net significantly
+outperforms EEGNet and ShallowConvNet trained with the default protocol and
+reaches the level of the strongest classical pipeline on each dataset. Training
+EEGNet and ShallowConvNet with the same recipe closes most of that gap (to
+$0.7$--$2.0$ points on 2a within-session), and the ablations identify cropped
+training, not attention or a new architecture, as the component that matters.
+We do not claim state-of-the-art leaderboard accuracy. Frequency responses of
+the longest kernels concentrate near mu, and confusion structure follows known
+MI class affinities. Future work will address cross-subject transfer and
+closed-loop rehabilitation use.
 
 \section*{Data and code availability}
 Both datasets are publicly available through MOABB. Source code, training

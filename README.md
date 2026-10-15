@@ -1,8 +1,10 @@
 # MSCA-Net
 
-Lightweight multi-scale convolutional attention network for **motor-imagery EEG**
-classification, plus classical and deep baselines, on BCI Competition IV
-datasets **2a** and **2b**.
+Lightweight **cropped-training** recipe for compact motor-imagery EEG
+decoders, plus classical and deep baselines, on BCI Competition IV
+datasets **2a** and **2b**. The backbone (MSCA-Net) is a compact CNN used to
+study the training method; it is not a claim of a new state-of-the-art
+architecture.
 
 This repository accompanies the paper draft in [`paper/main.tex`](paper/main.tex)
 ([PDF](paper/MSCA-Net.pdf)).
@@ -10,9 +12,10 @@ Clone: <https://github.com/ziyuan-lu/MSCA-Net>.
 The experiments are meant to be reproduced from a clean checkout: download the
 public datasets with MOABB, then run the scripts.
 
-## Why this model
+## Why this method
 
-MSCA-Net stays under ~10k parameters by combining three cheap ingredients:
+Cropped training is the main ingredient. MSCA-Net stays under ~10k parameters
+and is only the compact backbone used to study that recipe:
 
 1. **Multi-scale temporal convolution** (64 / 128 / 256 ms kernels) for mu, beta, and slower ERD envelopes
 2. **Efficient channel attention (ECA)** — 5 extra parameters, not a dense SE bottleneck
@@ -65,9 +68,13 @@ Or one stage at a time:
 | `baselines_2a_cross` | Same models, contest cross-session split |
 | `baselines_2b` | All of the above on 2b |
 | `mscanet` | MSCA-Net final (cropped + ensemble) on 2a/2b, both protocols |
+| `recipe_baselines` | EEGNet and ShallowConvNet trained with the exact MSCA-Net recipe (`--model eegnet\|shallow`), plus a no-crop control on 2a |
 | `ablation` | `no_eca` / `single_scale` / `no_augment` / `no_crop` (2a within-session; `full` already comes from `mscanet`) |
 | `interpretability` | Temporal-kernel FFT + spatial topomaps (subjects 1, 3, 8) |
 | `analyze` | Wilcoxon, kappa, confusion matrices → `results/summary_stats.md` |
+
+The protocol figure in the paper is drawn from those tables with
+`python scripts/plot_protocol_bars.py`.
 
 Individual examples:
 
@@ -103,8 +110,8 @@ Draft — replace with the published entry when available:
 ```bibtex
 @article{ren2026mscanet,
   author  = {Ren, Fang},
-  title   = {MSCA-Net: A Lightweight Multi-Scale Convolutional Attention Network
-             with Cropped Training for Motor Imagery EEG Classification},
+  title   = {Cropped Training of Compact Convolutional Decoders
+             for Motor Imagery EEG Classification},
   year    = {2026},
   note    = {Code: https://github.com/ziyuan-lu/MSCA-Net}
 }

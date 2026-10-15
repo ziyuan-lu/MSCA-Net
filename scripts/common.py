@@ -66,6 +66,19 @@ def get_dataset(name: str, subjects: list[int] | None = None):
     return dataset, spec["tag"], spec["n_classes"], spec["class_names"]
 
 
+class AccuracyMotorImagery(MotorImagery):
+    """MotorImagery that always scores with accuracy.
+
+    MOABB's default for 2-class paradigms is ROC-AUC, which is not comparable
+    with the accuracies the other pipelines report (it only matters for
+    evaluators that read ``paradigm.scoring``, e.g. WithinSessionEvaluation).
+    """
+
+    @property
+    def scoring(self) -> str:
+        return "accuracy"
+
+
 def make_paradigm(
     n_classes: int,
     fmin: float = 4.0,
@@ -74,7 +87,7 @@ def make_paradigm(
     tmax: float = 4.0,
 ) -> MotorImagery:
     """MOABB MotorImagery paradigm. ``resample=None`` keeps the native 250 Hz."""
-    return MotorImagery(
+    return AccuracyMotorImagery(
         n_classes=n_classes,
         fmin=fmin,
         fmax=fmax,
