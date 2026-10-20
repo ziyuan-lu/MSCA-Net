@@ -69,12 +69,20 @@ Or one stage at a time:
 | `baselines_2b` | All of the above on 2b |
 | `mscanet` | MSCA-Net final (cropped + ensemble) on 2a/2b, both protocols |
 | `recipe_baselines` | EEGNet and ShallowConvNet trained with the exact MSCA-Net recipe (`--model eegnet\|shallow`), plus a no-crop control on 2a |
+| `classical_recipe` | CSP+LDA and FBCSP trained with the MSCA-Net recipe (`--model csp\|fbcsp`: crops, augmented copies, 3-seed ensemble), plus 0–4 s window controls (`--out-suffix _w04`) |
+| `cross_subject` | Leave-one-subject-out (train on 8 subjects, test on the 9th) for CSP+LDA, FBCSP, MSCA-Net, EEGNet-R, ShallowConvNet-R on 2a/2b; deep models use 20 epochs |
+| `stroke` | Acute-stroke patients (Liu et al. 2024, 50 patients, MOABB `Liu2024`, downloaded by `scripts/download_liu2024.py`): CSP/FBCSP and deep models, within-patient and leave-one-patient-out; summarised by `scripts/analyze_stroke.py` |
 | `ablation` | `no_eca` / `single_scale` / `no_augment` / `no_crop` (2a within-session; `full` already comes from `mscanet`) |
 | `interpretability` | Temporal-kernel FFT + spatial topomaps (subjects 1, 3, 8) |
 | `analyze` | Wilcoxon, kappa, confusion matrices → `results/summary_stats.md` |
 
 The protocol figure in the paper is drawn from those tables with
 `python scripts/plot_protocol_bars.py`.
+
+Probability-level ensembles (outside the stages): re-run the five recipe models
+with `train_mscanet_final.py ... --probs-dir prob` (writes the trial posteriors
+`p0..` to `results/prob/`) and then `python scripts/ensemble_analysis.py`
+(→ `results/ensemble_summary.md`).
 
 Individual examples:
 
@@ -91,6 +99,9 @@ Evaluation protocols:
 - **within-session** — stratified 5-fold CV inside each session
 - **cross-session** — train on `*train` sessions, test on `*test` sessions
   (original contest split, **not** MOABB leave-one-session-out)
+- **cross-subject** — leave-one-subject-out: train on all sessions of the
+  other 8 subjects, test on all sessions of the held-out one. Each subject is
+  z-scored with its own (label-free) channel statistics.
 
 ## Repository layout
 

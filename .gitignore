@@ -35,6 +35,13 @@ paper/*.log
 paper/*.out
 paper/*.synctex.gz
 paper/*.toc
+paper/embc/*.aux
+paper/embc/*.bbl
+paper/embc/*.blg
+paper/embc/*.fdb_latexmk
+paper/embc/*.fls
+paper/embc/*.log
+paper/embc/*.out
 
 # OS / editor
 .DS_Store

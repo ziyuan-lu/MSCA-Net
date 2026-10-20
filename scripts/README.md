@@ -30,6 +30,9 @@ Every baseline accepts `--dataset {2a,2b}` and `--protocol {within_session,cross
 | `train_mscanet.py` | Architecture + first within-session 2a run (full-trial, no cropping) |
 | `train_mscanet_cropped.py` | Sliding-window training on 2a |
 | `train_mscanet_final.py` | Paper model: 0–4 s window, crops, multi-seed ensemble, 2a/2b, both protocols, `--variant` ablations |
+| `classical_recipe.py` | CSP+LDA / FBCSP with the MSCA-Net recipe (crops, augmented copies, ensemble); used through `train_mscanet_final.py --model csp\|fbcsp` |
+| `download_liu2024.py`, `analyze_stroke.py` | Acute-stroke dataset download (per-patient retry) and its summary + exploratory clinical associations (`results/stroke_summary.md`) |
+| `ensemble_analysis.py` | Probability-level ensembles of the recipe models from `results/prob/` (`results/ensemble_summary.md`) |
 | `plot_protocol_bars.py` | Draws `paper/figures/protocol_bars.*` from `results/summary_per_subject.csv` |
 | `run_ablation.py` | Sequential runner for `full` / `no_eca` / `single_scale` / `no_augment` |
 | `run_tier1.py` | End-to-end orchestrator (`--dry-run`, `--stage`) |
