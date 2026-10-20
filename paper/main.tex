@@ -574,6 +574,43 @@ the no-crop model makes two updates per epoch (about 200 in total), so we do not
 read it as an architectural effect. The crop/no-crop comparison is likewise not
 matched for the number of gradient updates.
 
+\subsection{Probability-level ensembles}
+
+\begin{table}[t]
+\centering
+\caption{Probability-level ensembles (mean accuracy \%, 9 subjects). Best:
+best single model of the five in that setting (picked on the same data, which favours
+the single model). Ensembles average posteriors: M+F = MSCA-Net+FBCSP-R, D3+F = the three deep
+models+FBCSP-R, All5 = all five.}
+\label{tab:ens}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & Best & M+F & D3+F & All5 \\
+\midrule
+2a within & 74.3 & 78.3 & 79.1 & \textbf{79.2} \\
+2a cross  & 71.8 & 73.4 & 74.7 & \textbf{75.1} \\
+2b within & 78.5 & 79.0 & 79.2 & \textbf{79.2} \\
+2b cross  & \textbf{81.1} & 80.2 & 81.4 & 80.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Averaging models.} The models make different errors: on 2a the
+fraction of trials that at least one of the five classifies correctly is about
+$90\%$. Averaging posteriors (a fixed set of subsets, no weights tuned; the
+subsets were fixed after a preliminary hard-vote look at the same predictions)
+gives Table~\ref{tab:ens}. On 2a, the five-model average reaches $79.2\%$
+within-session ($+4.9$ points over the best single model, FBCSP-R, $p{=}0.012$,
+uncorrected) and $75.1\%$ in the contest split ($+3.3$ over MSCA-Net,
+$p{=}0.020$). The MSCA-Net+FBCSP pair alone gains $4.1$ points within-session
+($p{=}0.008$ against MSCA-Net). On 2b, with three channels, the gains
+are within $0.7$ points and, for the all-five average in the contest split, $0.8$
+points \emph{below} the best single network ($p{=}0.020$). The ensemble is a
+combination of existing decoders, not a new architecture, and it costs the
+training and inference time of all members.
+
 \subsection{Statistical analysis}
 
 Table~\ref{tab:stats} lists Wilcoxon tests on 2a within-session with MSCA-Net
@@ -771,7 +808,19 @@ cross-session comparisons versus FBCSP have the expected sign but
 $p{>}0.05$. (v)~Online closed-loop evaluation is outside this offline study.
 (vi)~The default-protocol baselines use a 0.5--3.5\,s window, 120 epochs and no
 ensemble, whereas MSCA-Net uses 0--4\,s; the same-recipe rows remove this
-confound for the two deep baselines but not for CSP+LDA and FBCSP.
+confound for the two deep baselines. For CSP+LDA and FBCSP we re-ran all eight
+settings with the 0--4\,s window: accuracy fell by $0.3$--$4.1$ points in every
+one (FBCSP on 2a within-session $74.6	o71.4\%$, $p{=}0.008$; CSP+LDA on 2b
+within-session $74.0	o72.6\%$, $p{=}0.008$; CSP+LDA on 2b
+cross-session $p{=}0.025$; the other five $p{>}0.07$, all uncorrected), so the
+shorter window does not disadvantage them. We also trained both with the full
+MSCA-Net recipe (2\,s crops, augmented copies, three-seed ensemble, Butterworth
+filter bank instead of the FIR bank). Accuracy changed by $-0.9$ to $+2.9$ points
+(2a cross-session CSP+LDA $+2.9$, $p{=}0.025$; all others $p{>}0.25$,
+uncorrected), and without crops or augmentation on 2a within-session they lose
+$1.6$--$1.8$ points. MSCA-Net remains $4.9$--$6.6$ points above CSP+LDA
+($p{=}0.004$--$0.02$) and within $-0.1$ to $+3.0$ points of FBCSP
+($p{\ge}0.055$) under the shared recipe.
 (vii)~The crop/no-crop control is not matched for gradient updates.
 (viii)~All $p$-values are uncorrected and based on $n{=}9$ subjects.
 
