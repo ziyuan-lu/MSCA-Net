@@ -31,6 +31,7 @@ from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import (
+    DATASETS,
     RESULTS_DIR,
     annotate_results,
     encode_labels,
@@ -196,7 +197,7 @@ def eval_cross_session(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--subjects", type=int, nargs="*", default=None)
-    parser.add_argument("--dataset", choices=["2a", "2b"], default="2a")
+    parser.add_argument("--dataset", choices=list(DATASETS), default="2a")
     parser.add_argument(
         "--protocol",
         choices=["within_session", "cross_session"],
@@ -207,6 +208,10 @@ def main() -> None:
     parser.add_argument("--n-select", type=int, default=16, help="MI-selected features")
     parser.add_argument("--tmin", type=float, default=0.5)
     parser.add_argument("--tmax", type=float, default=3.5)
+    parser.add_argument(
+        "--out-suffix", default="",
+        help="Appended to the pipeline name and output file (e.g. '_w04' for the window control)",
+    )
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
 
@@ -219,7 +224,8 @@ def main() -> None:
     n_components = min(args.n_components, 2 if args.dataset == "2b" else 8)
 
     paradigm = make_paradigm(
-        n_classes=n_classes, fmin=4.0, fmax=40.0, tmin=args.tmin, tmax=args.tmax
+        n_classes=n_classes, fmin=4.0, fmax=40.0, tmin=args.tmin, tmax=args.tmax,
+        resample=DATASETS[args.dataset].get("resample"),
     )
     # Broad band for raw; FBCSP re-filters internally.
     X, y, meta = paradigm.get_data(dataset=dataset, return_epochs=False)
@@ -237,8 +243,9 @@ def main() -> None:
     else:
         results = eval_cross_session(X, y, meta, n_components, args.n_select, sfreq)
 
-    out_csv = RESULTS_DIR / f"{tag}_fbcsp_{args.protocol}.csv"
+    out_csv = RESULTS_DIR / f"{tag}_fbcsp{args.out_suffix}_{args.protocol}.csv"
     results = annotate_results(results, args.dataset, args.protocol)
+    results["pipeline"] = results["pipeline"] + args.out_suffix
     results.to_csv(out_csv, index=False)
     summary = results.groupby(["pipeline", "subject"], as_index=False)["score"].mean()
     overall = results.groupby("pipeline")["score"].agg(["mean", "std"]).reset_index()

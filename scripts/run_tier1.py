@@ -67,6 +67,63 @@ STAGES = {
             ("2b", "cross_session", "full"),
         )
     ],
+    # CSP+LDA and FBCSP trained with the MSCA-Net recipe (crops, augmentation,
+    # three-seed ensemble), plus 0-4 s window controls without that recipe, so the
+    # classical baselines are not disadvantaged by the training protocol.
+    "classical_recipe": [
+        [PY, "-u", "scripts/train_mscanet_final.py", "--model", model,
+         "--dataset", ds, "--protocol", proto, "--variant", variant]
+        for model in ("csp", "fbcsp")
+        for ds, proto, variant in (
+            ("2a", "within_session", "full"),
+            ("2a", "cross_session", "full"),
+            ("2b", "within_session", "full"),
+            ("2b", "cross_session", "full"),
+            ("2a", "within_session", "no_crop"),
+            ("2a", "within_session", "no_augment"),
+        )
+    ] + [
+        [PY, "-u", "scripts/" + script, "--dataset", ds, "--protocol", proto,
+         "--tmin", "0", "--tmax", "4", "--out-suffix", "_w04"]
+        for script in ("baseline_csp_lda.py", "baseline_fbcsp.py")
+        for ds in ("2a", "2b")
+        for proto in ("within_session", "cross_session")
+    ],
+    # Leave-one-subject-out transfer. Deep models use 20 epochs because the
+    # training set (8 subjects) is ~16x larger than a single-subject fold.
+    "cross_subject": [
+        [PY, "-u", "scripts/baseline_classical_cross_subject.py",
+         "--method", method, "--dataset", ds]
+        for ds in ("2a", "2b")
+        for method in ("csp", "fbcsp")
+    ] + [
+        [PY, "-u", "scripts/train_mscanet_final.py", "--model", model,
+         "--dataset", ds, "--protocol", "cross_subject", "--epochs", "20"]
+        for ds in ("2a", "2b")
+        for model in ("mscanet", "eegnet", "shallow")
+    ],
+    # Acute-stroke patients (Liu et al. 2024; 50 patients x 40 trials, one session).
+    # Within-patient CV has only 32 training trials per fold, so the transfer
+    # setting (leave-one-patient-out, 49 patients for training) is the main one.
+    # Deep LOSO uses 40 epochs: 1,960 training trials give about as many
+    # optimiser steps as 20 epochs on the 8-subject 2a split.
+    "stroke": [
+        [PY, "-u", "scripts/download_liu2024.py"],
+        [PY, "-u", "scripts/baseline_csp_lda.py", "--dataset", "stroke", "--protocol", "within_session"],
+        [PY, "-u", "scripts/baseline_fbcsp.py", "--dataset", "stroke", "--protocol", "within_session"],
+    ] + [
+        [PY, "-u", "scripts/baseline_classical_cross_subject.py",
+         "--method", method, "--dataset", "stroke"]
+        for method in ("csp", "fbcsp")
+    ] + [
+        [PY, "-u", "scripts/train_mscanet_final.py", "--model", model,
+         "--dataset", "stroke", "--protocol", "within_session"]
+        for model in ("mscanet", "eegnet", "shallow")
+    ] + [
+        [PY, "-u", "scripts/train_mscanet_final.py", "--model", model,
+         "--dataset", "stroke", "--protocol", "cross_subject", "--epochs", "40"]
+        for model in ("mscanet", "eegnet", "shallow")
+    ],
     "ablation": [
         # Skip `full` — that CSV is produced by the mscanet stage.
         [
@@ -92,6 +149,9 @@ STAGE_ORDER = [
     "baselines_2b",
     "mscanet",
     "recipe_baselines",
+    "classical_recipe",
+    "cross_subject",
+    "stroke",
     "ablation",
     "interpretability",
     "analyze",

@@ -1,0 +1,10 @@
+pipeline,subject,session,fold,score,dataset,protocol
+CSP+LDA-final-full,1,0train+1train+2train->3test+4test,0,0.65625,2b,cross_session
+CSP+LDA-final-full,2,0train+1train+2train->3test+4test,0,0.5178571428571429,2b,cross_session
+CSP+LDA-final-full,3,0train+1train+2train->3test+4test,0,0.521875,2b,cross_session
+CSP+LDA-final-full,4,0train+1train+2train->3test+4test,0,0.946875,2b,cross_session
+CSP+LDA-final-full,5,0train+1train+2train->3test+4test,0,0.746875,2b,cross_session
+CSP+LDA-final-full,6,0train+1train+2train->3test+4test,0,0.821875,2b,cross_session
+CSP+LDA-final-full,7,0train+1train+2train->3test+4test,0,0.728125,2b,cross_session
+CSP+LDA-final-full,8,0train+1train+2train->3test+4test,0,0.8875,2b,cross_session
+CSP+LDA-final-full,9,0train+1train+2train->3test+4test,0,0.84375,2b,cross_session

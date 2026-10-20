@@ -43,6 +43,7 @@ from torch.utils.data import DataLoader, TensorDataset
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import (
+    DATASETS,
     RESULTS_DIR,
     annotate_results,
     clamp_crop,
@@ -53,7 +54,9 @@ from common import (
     setup_paths,
     split_sessions,
     standardize,
+    standardize_per_subject,
 )
+from classical_recipe import CLASSICAL_MODELS, LAST_PROBS, train_classical_fold
 from train_mscanet import MSCANet, augment_batch, count_params
 from train_mscanet_cropped import make_crops
 
@@ -69,7 +72,10 @@ VARIANTS = {
 }
 
 # Display names for pipelines; baselines ignore kernels / use_eca.
-MODELS = {"mscanet": "MSCANet", "eegnet": "EEGNet", "shallow": "ShallowConvNet"}
+MODELS = {"mscanet": "MSCANet", "eegnet": "EEGNet", "shallow": "ShallowConvNet",
+          "csp": "CSP+LDA", "fbcsp": "FBCSP+LDA"}
+# Sampling rate of the data in this run; set in main(), used by the classical models.
+SFREQ = [250.0]
 BASELINE_VARIANTS = ("full", "no_augment", "no_crop")
 
 
@@ -170,6 +176,16 @@ def save_progress(
         atomic_to_csv(preds, out_pred)
 
 
+def attach_probs(df: pd.DataFrame) -> pd.DataFrame:
+    """Add the fold's trial posteriors (columns p0..) in the row order of the fold's test set."""
+    probs = LAST_PROBS[0]
+    if probs is None or len(probs) != len(df):
+        return df
+    for c in range(probs.shape[1]):
+        df[f"p{c}"] = probs[:, c]
+    return df
+
+
 def train_ensemble_fold(
     X_tr: np.ndarray,
     y_tr: np.ndarray,
@@ -193,6 +209,11 @@ def train_ensemble_fold(
     If ``use_crop`` is False, each trial is used as a single window (controlled
     ablation of cropped training). Returns trial-level accuracy and labels.
     """
+    if model_name in CLASSICAL_MODELS:
+        return train_classical_fold(
+            X_tr, y_tr, X_te, y_te, model_name, SFREQ[0], crop_len, stride,
+            seeds, use_augment, use_crop,
+        )
     n_classes = int(np.max(y_tr)) + 1
     if use_crop:
         Xc_tr, yc_tr, _ = make_crops(X_tr, y_tr, crop_len, stride)
@@ -242,9 +263,10 @@ def train_ensemble_fold(
             prob_sum += torch.softmax(logits, dim=1).cpu().numpy()
 
     n_trials = len(y_te)
-    preds = np.zeros(n_trials, dtype=np.int64)
-    for i in range(n_trials):
-        preds[i] = prob_sum[trial_idx_te == i].mean(axis=0).argmax()
+    trial_prob = np.stack([prob_sum[trial_idx_te == i].mean(axis=0) for i in range(n_trials)])
+    trial_prob /= trial_prob.sum(axis=1, keepdims=True)
+    LAST_PROBS[0] = trial_prob
+    preds = trial_prob.argmax(axis=1).astype(np.int64)
     return float((preds == y_te).mean()), preds
 
 
@@ -331,6 +353,7 @@ def run_within_session(X, y, meta, args, cfg, pipeline_name, device, ckpt):
                     ]
                 )
                 results = new_score if results.empty else pd.concat([results, new_score], ignore_index=True)
+                new_preds = attach_probs(new_preds)
                 preds_df = new_preds if preds_df.empty else pd.concat([preds_df, new_preds], ignore_index=True)
                 done.add(_fold_key(subject, session, fold))
                 save_progress(
@@ -421,8 +444,76 @@ def run_cross_session(X, y, meta, args, cfg, pipeline_name, device, ckpt):
             ]
         )
         results = new_score if results.empty else pd.concat([results, new_score], ignore_index=True)
+        new_preds = attach_probs(new_preds)
         preds_df = new_preds if preds_df.empty else pd.concat([preds_df, new_preds], ignore_index=True)
         done.add(_fold_key(subject, sess_tag, 0))
+        save_progress(
+            results, preds_df, args.out_csv, args.out_pred,
+            args.dataset, args.protocol,
+        )
+        print(f"Subject {subject}: {acc:.3f}", flush=True)
+    return results, preds_df
+
+
+def run_cross_subject(X, y, meta, args, cfg, pipeline_name, device, ckpt):
+    """Leave-one-subject-out: train on the other 8 subjects, test on the held-out one.
+
+    All sessions of the held-out subject form the test set, all sessions of
+    the other subjects the training set. Signals are z-scored per subject
+    (label-free), see ``common.standardize_per_subject``.
+    """
+    results, preds_df, done = ckpt
+    subj = meta["subject"].to_numpy()
+    Xn = standardize_per_subject(X, subj)
+    (y_all,) = encode_labels(y)
+    tag = "LOSO"
+    for subject in sorted(np.unique(subj)):
+        if _fold_key(subject, tag, 0) in done:
+            acc = float(
+                results.loc[
+                    (results["subject"].astype(int) == int(subject))
+                    & (results["session"].astype(str) == tag),
+                    "score",
+                ].iloc[0]
+            )
+            print(f"Skip subject {subject} ({acc:.3f} already saved)", flush=True)
+            continue
+        te_mask = subj == subject
+        X_tr, y_tr = Xn[~te_mask], y_all[~te_mask]
+        X_te, y_te = Xn[te_mask], y_all[te_mask]
+        acc, preds = train_ensemble_fold(
+            X_tr, y_tr, X_te, y_te,
+            device=device,
+            lr=args.lr,
+            max_epochs=args.epochs,
+            batch_size=args.batch_size,
+            crop_len=args.crop_len,
+            stride=args.stride,
+            seeds=args.seeds,
+            kernels=cfg["kernels"],
+            use_eca=cfg["use_eca"],
+            use_augment=cfg["augment"],
+            use_crop=cfg["crop"],
+            model_name=args.model,
+        )
+        results = drop_fold(results, subject, tag, 0)
+        preds_df = drop_fold(preds_df, subject, tag, 0)
+        new_score = pd.DataFrame(
+            [{"pipeline": pipeline_name, "subject": int(subject),
+              "session": tag, "fold": 0, "score": acc}]
+        )
+        new_preds = pd.DataFrame(
+            [
+                {"pipeline": pipeline_name, "subject": int(subject),
+                 "session": tag, "fold": 0, "trial": i,
+                 "y_true": int(t), "y_pred": int(p)}
+                for i, (t, p) in enumerate(zip(y_te, preds))
+            ]
+        )
+        results = new_score if results.empty else pd.concat([results, new_score], ignore_index=True)
+        new_preds = attach_probs(new_preds)
+        preds_df = new_preds if preds_df.empty else pd.concat([preds_df, new_preds], ignore_index=True)
+        done.add(_fold_key(subject, tag, 0))
         save_progress(
             results, preds_df, args.out_csv, args.out_pred,
             args.dataset, args.protocol,
@@ -434,10 +525,10 @@ def run_cross_session(X, y, meta, args, cfg, pipeline_name, device, ckpt):
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--subjects", type=int, nargs="*", default=None)
-    parser.add_argument("--dataset", choices=["2a", "2b"], default="2a")
+    parser.add_argument("--dataset", choices=list(DATASETS), default="2a")
     parser.add_argument(
         "--protocol",
-        choices=["within_session", "cross_session"],
+        choices=["within_session", "cross_session", "cross_subject"],
         default="within_session",
     )
     parser.add_argument("--folds", type=int, default=5)
@@ -451,6 +542,10 @@ def main() -> None:
     parser.add_argument("--seeds", type=int, nargs="*", default=[42, 43, 44])
     parser.add_argument("--variant", choices=list(VARIANTS), default="full")
     parser.add_argument("--model", choices=list(MODELS), default="mscanet")
+    parser.add_argument(
+        "--probs-dir", default="",
+        help="Sub-folder of results/ for the outputs (trial posteriors p0.. are always saved in *_preds.csv)",
+    )
     parser.add_argument(
         "--no-resume",
         action="store_true",
@@ -479,8 +574,11 @@ def main() -> None:
 
     dataset, tag, n_classes, _ = get_dataset(args.dataset, args.subjects)
     stem = f"{tag}_{args.model}_final_{args.variant}_{args.protocol}"
-    args.out_csv = RESULTS_DIR / f"{stem}.csv"
-    args.out_pred = RESULTS_DIR / f"{stem}_preds.csv"
+    # --probs-dir keeps probability-bearing re-runs apart from the main result files
+    out_dir = RESULTS_DIR / args.probs_dir if args.probs_dir else RESULTS_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+    args.out_csv = out_dir / f"{stem}.csv"
+    args.out_pred = out_dir / f"{stem}_preds.csv"
     if args.no_resume:
         ckpt = (pd.DataFrame(), pd.DataFrame(), set())
         print("Resume disabled: training from scratch.", flush=True)
@@ -491,24 +589,31 @@ def main() -> None:
             print(f"Resume: {n_done} completed folds in {args.out_csv.name}", flush=True)
 
     paradigm = make_paradigm(
-        n_classes=n_classes, fmin=4.0, fmax=40.0, tmin=args.tmin, tmax=args.tmax
+        n_classes=n_classes, fmin=4.0, fmax=40.0, tmin=args.tmin, tmax=args.tmax,
+        resample=DATASETS[args.dataset].get("resample"),
     )
     X, y, meta = paradigm.get_data(dataset=dataset, return_epochs=False)
     args.crop_len, args.stride = clamp_crop(X.shape[2], args.crop_len, args.stride)
     n_crops = (X.shape[2] - args.crop_len) // args.stride + 1
     print(f"Data: X={X.shape}, crops/trial={n_crops}", flush=True)
-    probe = build_model(
-        args.model,
-        X.shape[1],
-        X.shape[2] if not cfg["crop"] else args.crop_len,
-        n_classes,
-        cfg["kernels"],
-        cfg["use_eca"],
-    )
-    print(f"Parameters: {count_params(probe):,}", flush=True)
+    SFREQ[0] = float(DATASETS[args.dataset].get("resample") or 250.0)
+    if args.model not in CLASSICAL_MODELS:
+        probe = build_model(
+            args.model,
+            X.shape[1],
+            X.shape[2] if not cfg["crop"] else args.crop_len,
+            n_classes,
+            cfg["kernels"],
+            cfg["use_eca"],
+        )
+        print(f"Parameters: {count_params(probe):,}", flush=True)
 
     if args.protocol == "within_session":
         results, preds_df = run_within_session(
+            X, y, meta, args, cfg, pipeline_name, device, ckpt
+        )
+    elif args.protocol == "cross_subject":
+        results, preds_df = run_cross_subject(
             X, y, meta, args, cfg, pipeline_name, device, ckpt
         )
     else:
