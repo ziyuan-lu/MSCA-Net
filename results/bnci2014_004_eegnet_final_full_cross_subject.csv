@@ -1,0 +1,10 @@
+pipeline,subject,session,fold,score,dataset,protocol
+EEGNet-final-full,1,LOSO,0,0.7,2b,cross_subject
+EEGNet-final-full,2,LOSO,0,0.5691176470588235,2b,cross_subject
+EEGNet-final-full,3,LOSO,0,0.5638888888888889,2b,cross_subject
+EEGNet-final-full,4,LOSO,0,0.8945945945945946,2b,cross_subject
+EEGNet-final-full,5,LOSO,0,0.7675675675675676,2b,cross_subject
+EEGNet-final-full,6,LOSO,0,0.8180555555555555,2b,cross_subject
+EEGNet-final-full,7,LOSO,0,0.7291666666666666,2b,cross_subject
+EEGNet-final-full,8,LOSO,0,0.8,2b,cross_subject
+EEGNet-final-full,9,LOSO,0,0.8055555555555556,2b,cross_subject

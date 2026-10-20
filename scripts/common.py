@@ -23,7 +23,7 @@ from pathlib import Path
 import mne
 import numpy as np
 import pandas as pd
-from moabb.datasets import BNCI2014_001, BNCI2014_004
+from moabb.datasets import BNCI2014_001, BNCI2014_004, Liu2024
 from moabb.paradigms import MotorImagery
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -43,6 +43,16 @@ DATASETS = {
         "tag": "bnci2014_004",
         "n_classes": 2,
         "class_names": ["left_hand", "right_hand"],
+    },
+    # Acute stroke patients (Liu et al. 2024): 50 patients, 29 EEG channels at
+    # 500 Hz, 40 hand-imagery trials each, single session. Resampled to 250 Hz so
+    # crop lengths and kernel sizes (in samples) keep the same time scale as 2a/2b.
+    "stroke": {
+        "cls": Liu2024,
+        "tag": "liu2024",
+        "n_classes": 2,
+        "class_names": ["left_hand", "right_hand"],
+        "resample": 250.0,
     },
 }
 
@@ -85,15 +95,16 @@ def make_paradigm(
     fmax: float = 40.0,
     tmin: float = 0.0,
     tmax: float = 4.0,
+    resample: float | None = None,
 ) -> MotorImagery:
-    """MOABB MotorImagery paradigm. ``resample=None`` keeps the native 250 Hz."""
+    """MOABB MotorImagery paradigm. ``resample=None`` keeps the native rate."""
     return AccuracyMotorImagery(
         n_classes=n_classes,
         fmin=fmin,
         fmax=fmax,
         tmin=tmin,
         tmax=tmax,
-        resample=None,
+        resample=resample,
     )
 
 
@@ -105,6 +116,26 @@ def standardize(X_train: np.ndarray, X_other: np.ndarray) -> tuple[np.ndarray, n
         ((X_train - mean) / std).astype(np.float32),
         ((X_other - mean) / std).astype(np.float32),
     )
+
+
+def standardize_per_subject(X: np.ndarray, subjects: np.ndarray) -> np.ndarray:
+    """Per-subject, per-channel z-score for cross-subject (LOSO) transfer.
+
+    Each subject's trials are normalised with that subject's *own* channel mean
+    and std (over all of its trials and time samples). No labels are used, so
+    the held-out subject's statistics never see its labels; it only needs its
+    own unlabeled recording, as in standard subject-wise normalisation.
+    Without it, amplitude differences between people dominate the signal.
+    """
+    out = np.empty(X.shape, dtype=np.float32)
+    subjects = np.asarray(subjects)
+    for s in np.unique(subjects):
+        m = subjects == s
+        xs = X[m].astype(np.float32)
+        mean = xs.mean(axis=(0, 2), keepdims=True)
+        std = xs.std(axis=(0, 2), keepdims=True) + 1e-8
+        out[m] = (xs - mean) / std
+    return out
 
 
 def split_sessions(sessions: list) -> tuple[list[str], list[str]]:
@@ -172,6 +203,8 @@ def infer_dataset_from_filename(path: Path) -> str:
 
 def infer_protocol_from_filename(path: Path) -> str:
     name = path.name.lower()
+    if "cross_subject" in name:
+        return "cross_subject"
     if "cross_session" in name:
         return "cross_session"
     return "within_session"

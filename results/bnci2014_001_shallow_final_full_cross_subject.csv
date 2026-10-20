@@ -1,0 +1,10 @@
+pipeline,subject,session,fold,score,dataset,protocol
+ShallowConvNet-final-full,1,LOSO,0,0.6979166666666666,2a,cross_subject
+ShallowConvNet-final-full,2,LOSO,0,0.3038194444444444,2a,cross_subject
+ShallowConvNet-final-full,3,LOSO,0,0.6284722222222222,2a,cross_subject
+ShallowConvNet-final-full,4,LOSO,0,0.3524305555555556,2a,cross_subject
+ShallowConvNet-final-full,5,LOSO,0,0.2569444444444444,2a,cross_subject
+ShallowConvNet-final-full,6,LOSO,0,0.2864583333333333,2a,cross_subject
+ShallowConvNet-final-full,7,LOSO,0,0.2777777777777778,2a,cross_subject
+ShallowConvNet-final-full,8,LOSO,0,0.6961805555555556,2a,cross_subject
+ShallowConvNet-final-full,9,LOSO,0,0.6423611111111112,2a,cross_subject

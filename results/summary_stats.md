@@ -47,6 +47,49 @@
 | ShallowConvNet-final-full |  0.6209 |     0.7157 |
 | EEGNet-final-full         |  0.6127 |     0.7095 |
 
+## Dataset 2a — cross_subject
+
+### Overall accuracy (mean over subjects)
+
+| pipeline                  |   mean |    std |   count |
+|:--------------------------|-------:|-------:|--------:|
+| EEGNet-final-full         | 0.4832 | 0.1960 |       9 |
+| MSCANet-final-full        | 0.4774 | 0.2128 |       9 |
+| CSP+LDA                   | 0.4684 | 0.1654 |       9 |
+| ShallowConvNet-final-full | 0.4603 | 0.1983 |       9 |
+| FBCSP+LDA                 | 0.3927 | 0.1220 |       9 |
+
+### Per-subject mean accuracy
+
+|   subject |   CSP+LDA |   EEGNet-final-full |   FBCSP+LDA |   MSCANet-final-full |   ShallowConvNet-final-full |
+|----------:|----------:|--------------------:|------------:|---------------------:|----------------------------:|
+|         1 |    0.5139 |              0.6493 |      0.5851 |               0.6719 |                      0.6979 |
+|         2 |    0.2812 |              0.2587 |      0.2552 |               0.2552 |                      0.3038 |
+|         3 |    0.6042 |              0.7483 |      0.5503 |               0.7587 |                      0.6285 |
+|         4 |    0.4062 |              0.3802 |      0.3906 |               0.3594 |                      0.3524 |
+|         5 |    0.2882 |              0.2674 |      0.2917 |               0.2760 |                      0.2569 |
+|         6 |    0.2552 |              0.3090 |      0.2535 |               0.2986 |                      0.2865 |
+|         7 |    0.5833 |              0.4149 |      0.3299 |               0.3194 |                      0.2778 |
+|         8 |    0.7066 |              0.7049 |      0.4531 |               0.7205 |                      0.6962 |
+|         9 |    0.5764 |              0.6163 |      0.4253 |               0.6372 |                      0.6424 |
+
+### Wilcoxon signed-rank test — target: EEGNet-final-full
+
+| comparison                                     |   n_subjects |   mean_diff |       W |   p_value | significant(p<0.05)   |
+|:-----------------------------------------------|-------------:|------------:|--------:|----------:|:----------------------|
+| EEGNet-final-full vs FBCSP+LDA                 |            9 |      0.0905 |  5.0000 |    0.0391 | True                  |
+| EEGNet-final-full vs ShallowConvNet-final-full |            9 |      0.0230 | 17.0000 |    0.5703 | False                 |
+| EEGNet-final-full vs CSP+LDA                   |            9 |      0.0149 | 19.0000 |    0.7344 | False                 |
+| EEGNet-final-full vs MSCANet-final-full        |            9 |      0.0058 | 19.0000 |    0.7344 | False                 |
+
+### Cohen's kappa (mean over subjects)
+
+| pipeline                  |   kappa |   accuracy |
+|:--------------------------|--------:|-----------:|
+| EEGNet-final-full         |  0.3110 |     0.4832 |
+| MSCANet-final-full        |  0.3032 |     0.4774 |
+| ShallowConvNet-final-full |  0.2803 |     0.4603 |
+
 ## Dataset 2a — within_session
 
 ### Overall accuracy (mean over subjects)
@@ -84,25 +127,25 @@
 |         8 |    0.8541 |   0.7603 |              0.8540 |                 0.3664 |      0.8246 |    0.7794 |         0.8054 |               0.8540 |                     0.8627 |                  0.7586 |                 0.8575 |                       0.8436 |           0.7063 |                      0.8351 |                         0.6996 |       0.7047 |
 |         9 |    0.7795 |   0.7933 |              0.8419 |                 0.3610 |      0.6981 |    0.8021 |         0.8263 |               0.8454 |                     0.8265 |                  0.7848 |                 0.8401 |                       0.8262 |           0.7845 |                      0.7951 |                         0.7551 |       0.7411 |
 
-### Wilcoxon signed-rank test — target: MSCANet-final-full
+### Wilcoxon signed-rank test — target: FBCSP+LDA
 
-| comparison                                         |   n_subjects |   mean_diff |       W |   p_value | significant(p<0.05)   |
-|:---------------------------------------------------|-------------:|------------:|--------:|----------:|:----------------------|
-| MSCANet-final-full vs EEGNet                       |            9 |      0.1629 |  0.0000 |    0.0039 | True                  |
-| MSCANet-final-full vs EEGNet-final-no_crop         |            9 |      0.4344 |  0.0000 |    0.0039 | True                  |
-| MSCANet-final-full vs MSCANet-crop                 |            9 |      0.0736 |  0.0000 |    0.0039 | True                  |
-| MSCANet-final-full vs MSCANet                      |            9 |      0.1391 |  0.0000 |    0.0039 | True                  |
-| MSCANet-final-full vs ShallowConvNet-final-no_crop |            9 |      0.1508 |  0.0000 |    0.0039 | True                  |
-| MSCANet-final-full vs SpikeMINet                   |            9 |      0.2405 |  0.0000 |    0.0039 | True                  |
-| MSCANet-final-full vs ShallowConvNet               |            9 |      0.1590 |  0.0000 |    0.0039 | True                  |
-| MSCANet-final-full vs MSCANet-final-no_crop        |            9 |      0.1418 |  0.0000 |    0.0039 | True                  |
-| MSCANet-final-full vs MSCANet-final-single_scale   |            9 |      0.0326 |  3.0000 |    0.0195 | True                  |
-| MSCANet-final-full vs CSP+LDA                      |            9 |      0.0536 |  3.0000 |    0.0195 | True                  |
-| MSCANet-final-full vs EEGNet-final-full            |            9 |      0.0200 |  4.0000 |    0.0273 | True                  |
-| MSCANet-final-full vs MSCANet-final-no_eca         |            9 |      0.0096 |  8.0000 |    0.0977 | False                 |
-| MSCANet-final-full vs ShallowConvNet-final-full    |            9 |      0.0068 | 17.0000 |    0.5703 | False                 |
-| MSCANet-final-full vs MSCANet-final-no_augment     |            9 |      0.0052 | 19.0000 |    0.7344 | False                 |
-| MSCANet-final-full vs FBCSP+LDA                    |            9 |     -0.0041 | 21.0000 |    0.9102 | False                 |
+| comparison                                |   n_subjects |   mean_diff |       W |   p_value | significant(p<0.05)   |
+|:------------------------------------------|-------------:|------------:|--------:|----------:|:----------------------|
+| FBCSP+LDA vs EEGNet-final-no_crop         |            9 |      0.4385 |  0.0000 |    0.0039 | True                  |
+| FBCSP+LDA vs SpikeMINet                   |            9 |      0.2446 |  1.0000 |    0.0078 | True                  |
+| FBCSP+LDA vs ShallowConvNet-final-no_crop |            9 |      0.1549 |  1.0000 |    0.0078 | True                  |
+| FBCSP+LDA vs ShallowConvNet               |            9 |      0.1631 |  1.0000 |    0.0078 | True                  |
+| FBCSP+LDA vs MSCANet-final-no_crop        |            9 |      0.1459 |  2.0000 |    0.0117 | True                  |
+| FBCSP+LDA vs EEGNet                       |            9 |      0.1670 |  2.0000 |    0.0117 | True                  |
+| FBCSP+LDA vs MSCANet                      |            9 |      0.1432 |  3.0000 |    0.0195 | True                  |
+| FBCSP+LDA vs MSCANet-crop                 |            9 |      0.0777 |  7.0000 |    0.0742 | False                 |
+| FBCSP+LDA vs CSP+LDA                      |            9 |      0.0577 | 10.0000 |    0.1641 | False                 |
+| FBCSP+LDA vs MSCANet-final-single_scale   |            9 |      0.0367 | 13.0000 |    0.3008 | False                 |
+| FBCSP+LDA vs EEGNet-final-full            |            9 |      0.0241 | 13.0000 |    0.3008 | False                 |
+| FBCSP+LDA vs MSCANet-final-no_augment     |            9 |      0.0092 | 16.0000 |    0.4961 | False                 |
+| FBCSP+LDA vs ShallowConvNet-final-full    |            9 |      0.0109 | 18.0000 |    0.6523 | False                 |
+| FBCSP+LDA vs MSCANet-final-no_eca         |            9 |      0.0137 | 19.0000 |    0.7344 | False                 |
+| FBCSP+LDA vs MSCANet-final-full           |            9 |      0.0041 | 21.0000 |    0.9102 | False                 |
 
 ### Cohen's kappa (mean over subjects)
 
@@ -146,16 +189,16 @@
 |         8 |    0.8969 |   0.9031 |              0.9313 |      0.8719 |               0.9313 |           0.8781 |                      0.9187 |
 |         9 |    0.8594 |   0.8250 |              0.9031 |      0.8156 |               0.9094 |           0.8094 |                      0.8875 |
 
-### Wilcoxon signed-rank test — target: MSCANet-final-full
+### Wilcoxon signed-rank test — target: EEGNet-final-full
 
-| comparison                                      |   n_subjects |   mean_diff |       W |   p_value | significant(p<0.05)   |
-|:------------------------------------------------|-------------:|------------:|--------:|----------:|:----------------------|
-| MSCANet-final-full vs ShallowConvNet            |            9 |      0.0552 |  0.0000 |    0.0117 | True                  |
-| MSCANet-final-full vs CSP+LDA                   |            9 |      0.0572 |  3.0000 |    0.0195 | True                  |
-| MSCANet-final-full vs EEGNet                    |            9 |      0.0357 |  6.5000 |    0.0742 | False                 |
-| MSCANet-final-full vs FBCSP+LDA                 |            9 |      0.0221 |  9.0000 |    0.1289 | False                 |
-| MSCANet-final-full vs ShallowConvNet-final-full |            9 |      0.0023 | 19.0000 |    0.7344 | False                 |
-| MSCANet-final-full vs EEGNet-final-full         |            9 |     -0.0031 | 10.0000 |    0.9165 | False                 |
+| comparison                                     |   n_subjects |   mean_diff |       W |   p_value | significant(p<0.05)   |
+|:-----------------------------------------------|-------------:|------------:|--------:|----------:|:----------------------|
+| EEGNet-final-full vs ShallowConvNet            |            9 |      0.0583 |  0.0000 |    0.0039 | True                  |
+| EEGNet-final-full vs CSP+LDA                   |            9 |      0.0604 |  1.0000 |    0.0078 | True                  |
+| EEGNet-final-full vs EEGNet                    |            9 |      0.0388 |  3.0000 |    0.0195 | True                  |
+| EEGNet-final-full vs FBCSP+LDA                 |            9 |      0.0252 |  6.0000 |    0.0547 | False                 |
+| EEGNet-final-full vs ShallowConvNet-final-full |            9 |      0.0055 | 17.0000 |    0.5703 | False                 |
+| EEGNet-final-full vs MSCANet-final-full        |            9 |      0.0031 | 10.0000 |    0.9165 | False                 |
 
 ### Cohen's kappa (mean over subjects)
 
@@ -164,6 +207,49 @@
 | EEGNet-final-full         |  0.6216 |     0.8108 |
 | MSCANet-final-full        |  0.6154 |     0.8077 |
 | ShallowConvNet-final-full |  0.6107 |     0.8054 |
+
+## Dataset 2b — cross_subject
+
+### Overall accuracy (mean over subjects)
+
+| pipeline                  |   mean |    std |   count |
+|:--------------------------|-------:|-------:|--------:|
+| FBCSP+LDA                 | 0.7407 | 0.1096 |       9 |
+| EEGNet-final-full         | 0.7387 | 0.1121 |       9 |
+| ShallowConvNet-final-full | 0.7346 | 0.1253 |       9 |
+| MSCANet-final-full        | 0.7341 | 0.1096 |       9 |
+| CSP+LDA                   | 0.7294 | 0.1080 |       9 |
+
+### Per-subject mean accuracy
+
+|   subject |   CSP+LDA |   EEGNet-final-full |   FBCSP+LDA |   MSCANet-final-full |   ShallowConvNet-final-full |
+|----------:|----------:|--------------------:|------------:|---------------------:|----------------------------:|
+|         1 |    0.6750 |              0.7000 |      0.7194 |               0.7056 |                      0.6986 |
+|         2 |    0.5926 |              0.5691 |      0.5926 |               0.5809 |                      0.5471 |
+|         3 |    0.5722 |              0.5639 |      0.5639 |               0.5556 |                      0.5514 |
+|         4 |    0.9270 |              0.8946 |      0.9270 |               0.9014 |                      0.9378 |
+|         5 |    0.7527 |              0.7676 |      0.7568 |               0.7527 |                      0.7405 |
+|         6 |    0.7569 |              0.8181 |      0.7972 |               0.8028 |                      0.8111 |
+|         7 |    0.7167 |              0.7292 |      0.7361 |               0.7236 |                      0.7306 |
+|         8 |    0.7934 |              0.8000 |      0.7789 |               0.7868 |                      0.7803 |
+|         9 |    0.7778 |              0.8056 |      0.7944 |               0.7972 |                      0.8139 |
+
+### Wilcoxon signed-rank test — target: FBCSP+LDA
+
+| comparison                             |   n_subjects |   mean_diff |       W |   p_value | significant(p<0.05)   |
+|:---------------------------------------|-------------:|------------:|--------:|----------:|:----------------------|
+| FBCSP+LDA vs MSCANet-final-full        |            9 |      0.0067 |  8.0000 |    0.0977 | False                 |
+| FBCSP+LDA vs CSP+LDA                   |            9 |      0.0113 |  5.0000 |    0.1282 | False                 |
+| FBCSP+LDA vs ShallowConvNet-final-full |            9 |      0.0061 | 16.0000 |    0.4961 | False                 |
+| FBCSP+LDA vs EEGNet-final-full         |            9 |      0.0021 | 16.0000 |    0.7794 | False                 |
+
+### Cohen's kappa (mean over subjects)
+
+| pipeline                  |   kappa |   accuracy |
+|:--------------------------|--------:|-----------:|
+| EEGNet-final-full         |  0.4773 |     0.7387 |
+| ShallowConvNet-final-full |  0.4692 |     0.7346 |
+| MSCANet-final-full        |  0.4681 |     0.7341 |
 
 ## Dataset 2b — within_session
 
@@ -193,16 +279,16 @@
 |         8 |    0.7821 |   0.7738 |              0.8004 |      0.7821 |               0.8158 |           0.8008 |                      0.8217 |
 |         9 |    0.7662 |   0.7471 |              0.8117 |      0.8000 |               0.7863 |           0.7471 |                      0.7683 |
 
-### Wilcoxon signed-rank test — target: MSCANet-final-full
+### Wilcoxon signed-rank test — target: EEGNet-final-full
 
-| comparison                                      |   n_subjects |   mean_diff |       W |   p_value | significant(p<0.05)   |
-|:------------------------------------------------|-------------:|------------:|--------:|----------:|:----------------------|
-| MSCANet-final-full vs EEGNet                    |            9 |      0.0572 |  0.0000 |    0.0039 | True                  |
-| MSCANet-final-full vs ShallowConvNet            |            9 |      0.0433 |  0.0000 |    0.0039 | True                  |
-| MSCANet-final-full vs CSP+LDA                   |            9 |      0.0452 |  1.0000 |    0.0078 | True                  |
-| MSCANet-final-full vs FBCSP+LDA                 |            9 |      0.0219 |  3.0000 |    0.0195 | True                  |
-| MSCANet-final-full vs ShallowConvNet-final-full |            9 |      0.0142 |  3.0000 |    0.0195 | True                  |
-| MSCANet-final-full vs EEGNet-final-full         |            9 |     -0.0004 | 21.0000 |    0.9102 | False                 |
+| comparison                                     |   n_subjects |   mean_diff |       W |   p_value | significant(p<0.05)   |
+|:-----------------------------------------------|-------------:|------------:|--------:|----------:|:----------------------|
+| EEGNet-final-full vs EEGNet                    |            9 |      0.0576 |  0.0000 |    0.0039 | True                  |
+| EEGNet-final-full vs ShallowConvNet            |            9 |      0.0437 |  1.0000 |    0.0078 | True                  |
+| EEGNet-final-full vs CSP+LDA                   |            9 |      0.0455 |  3.0000 |    0.0195 | True                  |
+| EEGNet-final-full vs FBCSP+LDA                 |            9 |      0.0222 |  5.0000 |    0.0391 | True                  |
+| EEGNet-final-full vs ShallowConvNet-final-full |            9 |      0.0146 |  7.0000 |    0.0742 | False                 |
+| EEGNet-final-full vs MSCANet-final-full        |            9 |      0.0004 | 21.0000 |    0.9102 | False                 |
 
 ### Cohen's kappa (mean over subjects)
 
@@ -212,23 +298,203 @@
 | MSCANet-final-full        |  0.5840 |     0.7920 |
 | ShallowConvNet-final-full |  0.5536 |     0.7768 |
 
+## Dataset stroke — cross_subject
+
+### Overall accuracy (mean over subjects)
+
+| pipeline                  |   mean |    std |   count |
+|:--------------------------|-------:|-------:|--------:|
+| ShallowConvNet-final-full | 0.5810 | 0.1664 |      50 |
+| MSCANet-final-full        | 0.5485 | 0.1329 |      50 |
+| EEGNet-final-full         | 0.5325 | 0.1056 |      50 |
+| CSP+LDA                   | 0.4950 | 0.0479 |      50 |
+| FBCSP+LDA                 | 0.4870 | 0.0600 |      50 |
+
+### Per-subject mean accuracy
+
+|   subject |   CSP+LDA |   EEGNet-final-full |   FBCSP+LDA |   MSCANet-final-full |   ShallowConvNet-final-full |
+|----------:|----------:|--------------------:|------------:|---------------------:|----------------------------:|
+|         1 |    0.5750 |              0.4000 |      0.5000 |               0.4750 |                      0.3750 |
+|         2 |    0.4750 |              0.5500 |      0.4750 |               0.5500 |                      0.4500 |
+|         3 |    0.5500 |              0.4500 |      0.5250 |               0.4500 |                      0.5000 |
+|         4 |    0.5000 |              0.8750 |      0.4750 |               0.8500 |                      1.0000 |
+|         5 |    0.5000 |              0.8750 |      0.4750 |               0.8500 |                      1.0000 |
+|         6 |    0.4250 |              0.4750 |      0.4250 |               0.4750 |                      0.5250 |
+|         7 |    0.5000 |              0.4250 |      0.5500 |               0.5000 |                      0.4750 |
+|         8 |    0.5250 |              0.4750 |      0.4500 |               0.4500 |                      0.5500 |
+|         9 |    0.4500 |              0.4500 |      0.5250 |               0.5500 |                      0.4500 |
+|        10 |    0.5750 |              0.4500 |      0.4750 |               0.5000 |                      0.4250 |
+|        11 |    0.5000 |              0.6750 |      0.4250 |               0.8750 |                      1.0000 |
+|        12 |    0.5000 |              0.5500 |      0.5750 |               0.5000 |                      0.5500 |
+|        13 |    0.5000 |              0.5000 |      0.5250 |               0.5000 |                      0.5250 |
+|        14 |    0.4750 |              0.5000 |      0.4500 |               0.4250 |                      0.5000 |
+|        15 |    0.5000 |              0.7250 |      0.4250 |               0.9000 |                      1.0000 |
+|        16 |    0.4250 |              0.5500 |      0.4000 |               0.5250 |                      0.5750 |
+|        17 |    0.5250 |              0.4750 |      0.4750 |               0.5500 |                      0.5000 |
+|        18 |    0.4250 |              0.6000 |      0.5250 |               0.6250 |                      0.5500 |
+|        19 |    0.4750 |              0.5750 |      0.6250 |               0.5750 |                      0.5750 |
+|        20 |    0.5500 |              0.4500 |      0.4250 |               0.6250 |                      0.6250 |
+|        21 |    0.5000 |              0.5250 |      0.5000 |               0.5250 |                      0.5000 |
+|        22 |    0.5000 |              0.5500 |      0.4750 |               0.6750 |                      0.5750 |
+|        23 |    0.5500 |              0.5000 |      0.5500 |               0.5250 |                      0.5750 |
+|        24 |    0.5000 |              0.4250 |      0.4750 |               0.5500 |                      0.5250 |
+|        25 |    0.4500 |              0.4500 |      0.5250 |               0.3750 |                      0.5750 |
+|        26 |    0.4500 |              0.5750 |      0.5500 |               0.5250 |                      0.6000 |
+|        27 |    0.4250 |              0.5750 |      0.5000 |               0.4250 |                      0.5750 |
+|        28 |    0.5000 |              0.3750 |      0.4500 |               0.4000 |                      0.5000 |
+|        29 |    0.4750 |              0.5750 |      0.4500 |               0.5250 |                      0.5750 |
+|        30 |    0.5000 |              0.4500 |      0.5000 |               0.5750 |                      0.5000 |
+|        31 |    0.5000 |              0.5000 |      0.5250 |               0.5250 |                      0.5500 |
+|        32 |    0.5000 |              0.5750 |      0.5500 |               0.5750 |                      0.5250 |
+|        33 |    0.4750 |              0.5000 |      0.5500 |               0.4250 |                      0.5000 |
+|        34 |    0.5250 |              0.5000 |      0.3500 |               0.4500 |                      0.5750 |
+|        35 |    0.4750 |              0.5000 |      0.4750 |               0.5000 |                      0.5000 |
+|        36 |    0.5500 |              0.4250 |      0.4500 |               0.4250 |                      0.4500 |
+|        37 |    0.5250 |              0.4500 |      0.4250 |               0.3750 |                      0.4500 |
+|        38 |    0.5000 |              0.7250 |      0.4500 |               0.5500 |                      0.5500 |
+|        39 |    0.4750 |              0.5750 |      0.4750 |               0.4750 |                      0.5250 |
+|        40 |    0.5000 |              0.5250 |      0.6750 |               0.4250 |                      0.5750 |
+|        41 |    0.4750 |              0.5000 |      0.5250 |               0.5000 |                      0.5000 |
+|        42 |    0.5250 |              0.4500 |      0.5500 |               0.5000 |                      0.4500 |
+|        43 |    0.5250 |              0.5500 |      0.4750 |               0.5250 |                      0.5500 |
+|        44 |    0.6250 |              0.4750 |      0.4750 |               0.4750 |                      0.4250 |
+|        45 |    0.3750 |              0.5500 |      0.4750 |               0.4750 |                      0.5500 |
+|        46 |    0.5750 |              0.4250 |      0.5500 |               0.6750 |                      0.7000 |
+|        47 |    0.4750 |              0.6500 |      0.4000 |               0.8250 |                      1.0000 |
+|        48 |    0.5000 |              0.4750 |      0.4250 |               0.5500 |                      0.4500 |
+|        49 |    0.4750 |              0.6500 |      0.4000 |               0.8500 |                      1.0000 |
+|        50 |    0.3750 |              0.6000 |      0.4500 |               0.4750 |                      0.5750 |
+
+### Wilcoxon signed-rank test — target: ShallowConvNet-final-full
+
+| comparison                                      |   n_subjects |   mean_diff |        W |   p_value | significant(p<0.05)   |
+|:------------------------------------------------|-------------:|------------:|---------:|----------:|:----------------------|
+| ShallowConvNet-final-full vs CSP+LDA            |           50 |      0.0860 | 241.5000 |    0.0011 | True                  |
+| ShallowConvNet-final-full vs FBCSP+LDA          |           50 |      0.0940 | 252.0000 |    0.0016 | True                  |
+| ShallowConvNet-final-full vs EEGNet-final-full  |           50 |      0.0485 | 147.5000 |    0.0021 | True                  |
+| ShallowConvNet-final-full vs MSCANet-final-full |           50 |      0.0325 | 303.5000 |    0.0156 | True                  |
+
+### Cohen's kappa (mean over subjects)
+
+| pipeline                  |   kappa |   accuracy |
+|:--------------------------|--------:|-----------:|
+| ShallowConvNet-final-full |  0.1620 |     0.5810 |
+| MSCANet-final-full        |  0.0970 |     0.5485 |
+| EEGNet-final-full         |  0.0650 |     0.5325 |
+
+## Dataset stroke — within_session
+
+### Overall accuracy (mean over subjects)
+
+| pipeline                  |   mean |    std |   count |
+|:--------------------------|-------:|-------:|--------:|
+| FBCSP+LDA                 | 0.5580 | 0.1347 |      50 |
+| ShallowConvNet-final-full | 0.5535 | 0.1524 |      50 |
+| MSCANet-final-full        | 0.5525 | 0.1577 |      50 |
+| EEGNet-final-full         | 0.5010 | 0.0460 |      50 |
+| CSP+LDA                   | 0.4980 | 0.1249 |      50 |
+
+### Per-subject mean accuracy
+
+|   subject |   CSP+LDA |   EEGNet-final-full |   FBCSP+LDA |   MSCANet-final-full |   ShallowConvNet-final-full |
+|----------:|----------:|--------------------:|------------:|---------------------:|----------------------------:|
+|         1 |    0.5500 |              0.5250 |      0.5250 |               0.4500 |                      0.4500 |
+|         2 |    0.5000 |              0.4000 |      0.4250 |               0.4750 |                      0.4750 |
+|         3 |    0.4250 |              0.5000 |      0.4750 |               0.5000 |                      0.4000 |
+|         4 |    0.3500 |              0.5250 |      0.4750 |               0.5500 |                      0.6500 |
+|         5 |    0.3500 |              0.5250 |      0.4750 |               0.5500 |                      0.6500 |
+|         6 |    0.4250 |              0.4750 |      0.5250 |               0.4750 |                      0.4000 |
+|         7 |    0.7000 |              0.5500 |      0.6000 |               0.6750 |                      0.6750 |
+|         8 |    0.4500 |              0.5000 |      0.4500 |               0.5750 |                      0.4750 |
+|         9 |    0.2750 |              0.4500 |      0.3750 |               0.6750 |                      0.6000 |
+|        10 |    0.2500 |              0.4750 |      0.4250 |               0.6000 |                      0.5000 |
+|        11 |    0.5500 |              0.5500 |      0.8500 |               0.9000 |                      0.8000 |
+|        12 |    0.7250 |              0.5000 |      0.6000 |               0.4250 |                      0.4250 |
+|        13 |    0.7000 |              0.5000 |      0.6250 |               0.6750 |                      0.8000 |
+|        14 |    0.4250 |              0.5000 |      0.3750 |               0.4750 |                      0.3500 |
+|        15 |    0.5500 |              0.5500 |      0.8500 |               0.9000 |                      0.8000 |
+|        16 |    0.5750 |              0.4250 |      0.5500 |               0.3750 |                      0.3750 |
+|        17 |    0.3750 |              0.4750 |      0.3750 |               0.3500 |                      0.5500 |
+|        18 |    0.4750 |              0.5000 |      0.5750 |               0.7250 |                      0.7250 |
+|        19 |    0.3750 |              0.4250 |      0.4500 |               0.5250 |                      0.4750 |
+|        20 |    0.6750 |              0.6500 |      0.7750 |               0.8500 |                      0.8000 |
+|        21 |    0.4750 |              0.5250 |      0.6000 |               0.5250 |                      0.4750 |
+|        22 |    0.7000 |              0.5000 |      0.8000 |               0.6250 |                      0.7000 |
+|        23 |    0.7750 |              0.5250 |      0.5500 |               0.8250 |                      0.7750 |
+|        24 |    0.4000 |              0.5000 |      0.4500 |               0.4000 |                      0.3500 |
+|        25 |    0.5250 |              0.4750 |      0.6000 |               0.6750 |                      0.5750 |
+|        26 |    0.5250 |              0.4750 |      0.5750 |               0.5250 |                      0.5500 |
+|        27 |    0.3750 |              0.4500 |      0.4750 |               0.4500 |                      0.4000 |
+|        28 |    0.6250 |              0.5000 |      0.6500 |               0.7000 |                      0.6500 |
+|        29 |    0.4750 |              0.4500 |      0.5000 |               0.3750 |                      0.5000 |
+|        30 |    0.5750 |              0.5000 |      0.5750 |               0.4750 |                      0.5500 |
+|        31 |    0.4750 |              0.5000 |      0.4750 |               0.5250 |                      0.5000 |
+|        32 |    0.4000 |              0.5000 |      0.5750 |               0.5000 |                      0.3750 |
+|        33 |    0.4500 |              0.5000 |      0.3500 |               0.4250 |                      0.4750 |
+|        34 |    0.3750 |              0.4250 |      0.6250 |               0.3500 |                      0.4750 |
+|        35 |    0.4000 |              0.5250 |      0.5000 |               0.5000 |                      0.4000 |
+|        36 |    0.4750 |              0.4000 |      0.2500 |               0.4250 |                      0.4250 |
+|        37 |    0.7000 |              0.5500 |      0.8000 |               0.7500 |                      0.7750 |
+|        38 |    0.5500 |              0.5000 |      0.5250 |               0.4250 |                      0.4250 |
+|        39 |    0.4750 |              0.5000 |      0.6000 |               0.4250 |                      0.4000 |
+|        40 |    0.7250 |              0.5000 |      0.8250 |               0.8250 |                      0.8500 |
+|        41 |    0.5250 |              0.5000 |      0.5000 |               0.4250 |                      0.4250 |
+|        42 |    0.3750 |              0.5750 |      0.5000 |               0.5000 |                      0.5500 |
+|        43 |    0.3500 |              0.5750 |      0.5750 |               0.4750 |                      0.5000 |
+|        44 |    0.5500 |              0.5750 |      0.7750 |               0.8500 |                      0.8750 |
+|        45 |    0.5500 |              0.5000 |      0.7000 |               0.8250 |                      0.8500 |
+|        46 |    0.4000 |              0.4750 |      0.5250 |               0.4250 |                      0.5500 |
+|        47 |    0.5250 |              0.5250 |      0.6250 |               0.4250 |                      0.5250 |
+|        48 |    0.3500 |              0.5250 |      0.4250 |               0.4250 |                      0.4000 |
+|        49 |    0.5250 |              0.5250 |      0.6250 |               0.4250 |                      0.5250 |
+|        50 |    0.5750 |              0.4750 |      0.5750 |               0.4000 |                      0.4750 |
+
+### Wilcoxon signed-rank test — target: FBCSP+LDA
+
+| comparison                             |   n_subjects |   mean_diff |        W |   p_value | significant(p<0.05)   |
+|:---------------------------------------|-------------:|------------:|---------:|----------:|:----------------------|
+| FBCSP+LDA vs CSP+LDA                   |           50 |      0.0600 | 206.0000 |    0.0004 | True                  |
+| FBCSP+LDA vs EEGNet-final-full         |           50 |      0.0570 | 292.5000 |    0.0040 | True                  |
+| FBCSP+LDA vs ShallowConvNet-final-full |           50 |      0.0045 | 551.5000 |    0.7079 | False                 |
+| FBCSP+LDA vs MSCANet-final-full        |           50 |      0.0055 | 509.0000 |    0.7306 | False                 |
+
+### Cohen's kappa (mean over subjects)
+
+| pipeline                  |   kappa |   accuracy |
+|:--------------------------|--------:|-----------:|
+| ShallowConvNet-final-full |  0.1070 |     0.5535 |
+| MSCANet-final-full        |  0.1050 |     0.5525 |
+| EEGNet-final-full         |  0.0020 |     0.5010 |
+
 ## Confusion matrices
 
 - `D:\code\BCI\results\viz\confusion_2a_cross_session_EEGNet-final-full.png`
+- `D:\code\BCI\results\viz\confusion_2a_cross_subject_EEGNet-final-full.png`
 - `D:\code\BCI\results\viz\confusion_2a_within_session_EEGNet-final-full.png`
 - `D:\code\BCI\results\viz\confusion_2a_within_session_EEGNet-final-no_crop.png`
 - `D:\code\BCI\results\viz\confusion_2a_cross_session_MSCANet-final-full.png`
+- `D:\code\BCI\results\viz\confusion_2a_cross_subject_MSCANet-final-full.png`
 - `D:\code\BCI\results\viz\confusion_2a_within_session_MSCANet-final-full.png`
 - `D:\code\BCI\results\viz\confusion_2a_within_session_MSCANet-final-no_augment.png`
 - `D:\code\BCI\results\viz\confusion_2a_within_session_MSCANet-final-no_crop.png`
 - `D:\code\BCI\results\viz\confusion_2a_within_session_MSCANet-final-no_eca.png`
 - `D:\code\BCI\results\viz\confusion_2a_within_session_MSCANet-final-single_scale.png`
 - `D:\code\BCI\results\viz\confusion_2a_cross_session_ShallowConvNet-final-full.png`
+- `D:\code\BCI\results\viz\confusion_2a_cross_subject_ShallowConvNet-final-full.png`
 - `D:\code\BCI\results\viz\confusion_2a_within_session_ShallowConvNet-final-full.png`
 - `D:\code\BCI\results\viz\confusion_2a_within_session_ShallowConvNet-final-no_crop.png`
 - `D:\code\BCI\results\viz\confusion_2b_cross_session_EEGNet-final-full.png`
+- `D:\code\BCI\results\viz\confusion_2b_cross_subject_EEGNet-final-full.png`
 - `D:\code\BCI\results\viz\confusion_2b_within_session_EEGNet-final-full.png`
 - `D:\code\BCI\results\viz\confusion_2b_cross_session_MSCANet-final-full.png`
+- `D:\code\BCI\results\viz\confusion_2b_cross_subject_MSCANet-final-full.png`
 - `D:\code\BCI\results\viz\confusion_2b_within_session_MSCANet-final-full.png`
 - `D:\code\BCI\results\viz\confusion_2b_cross_session_ShallowConvNet-final-full.png`
+- `D:\code\BCI\results\viz\confusion_2b_cross_subject_ShallowConvNet-final-full.png`
 - `D:\code\BCI\results\viz\confusion_2b_within_session_ShallowConvNet-final-full.png`
+- `D:\code\BCI\results\viz\confusion_stroke_cross_subject_EEGNet-final-full.png`
+- `D:\code\BCI\results\viz\confusion_stroke_within_session_EEGNet-final-full.png`
+- `D:\code\BCI\results\viz\confusion_stroke_cross_subject_MSCANet-final-full.png`
+- `D:\code\BCI\results\viz\confusion_stroke_within_session_MSCANet-final-full.png`
+- `D:\code\BCI\results\viz\confusion_stroke_cross_subject_ShallowConvNet-final-full.png`
+- `D:\code\BCI\results\viz\confusion_stroke_within_session_ShallowConvNet-final-full.png`

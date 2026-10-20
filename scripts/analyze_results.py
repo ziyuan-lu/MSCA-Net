@@ -92,6 +92,8 @@ def normalize_dataset(value: object) -> str:
 
 def normalize_protocol(value: object) -> str:
     s = str(value).lower().replace("-", "_")
+    if "subject" in s:
+        return "cross_subject"
     if "cross" in s:
         return "cross_session"
     return "within_session"

@@ -1,0 +1,10 @@
+pipeline,subject,session,fold,score,dataset,protocol
+CSP+LDA,1,LOSO,0,0.5138888888888888,2a,cross_subject
+CSP+LDA,2,LOSO,0,0.28125,2a,cross_subject
+CSP+LDA,3,LOSO,0,0.6041666666666666,2a,cross_subject
+CSP+LDA,4,LOSO,0,0.40625,2a,cross_subject
+CSP+LDA,5,LOSO,0,0.2881944444444444,2a,cross_subject
+CSP+LDA,6,LOSO,0,0.2552083333333333,2a,cross_subject
+CSP+LDA,7,LOSO,0,0.5833333333333334,2a,cross_subject
+CSP+LDA,8,LOSO,0,0.7065972222222222,2a,cross_subject
+CSP+LDA,9,LOSO,0,0.5763888888888888,2a,cross_subject
